@@ -2,103 +2,100 @@
 
 **Author:** [Isreal Oyarinde](https://github.com/Primus-Izzy)
 
-## 1. Summary
+Turn your Google Calendar into billable hours and invoices, all inside a Google Sheets spreadsheet you own.
 
-This Google Sheets add-on is designed for freelancers, consultants, and small businesses who need a simple way to track their time and generate invoices. The add-on connects to the user's Google Calendar, pulls in events based on specified keywords, calculates billable hours, and generates professional-looking invoices. The entire process is managed from within a Google Sheet, providing a seamless and efficient workflow.
+Repository: https://github.com/Primus-Izzy/Calcuvoice · Website: https://primus-izzy.github.io/Calcuvoice/
 
-## 1a. Current implementation status
+## Features
 
-Sections 2 onward describe the intended product. This is what the code in this folder actually does today.
+- **Calendar import**: pick a date range (the last day is included), a calendar, a client and optional keywords. Timed events become rows in a **Timesheet** sheet with date, start and end time, the raw duration and the billed duration, in the spreadsheet's time zone. With keywords, only events whose title or description contains one are imported; the keyword becomes the project and the event title the description. All-day events, events you declined, events longer than 24 hours and events already in the timesheet are skipped, so importing the same dates again never doubles your hours. Work that runs past midnight is counted correctly. The result says what was imported and what was skipped.
+- **Time rounding**: bill the exact duration (the default), or round each entry to the nearest 6, 15 or 30 minutes, with an optional minimum billable increment. The timesheet shows the raw and the billed hours side by side, and the invoice says which rule was used.
+- **Rates**: a **Rates** sheet (also editable in Settings) with hourly rates per client or per project, optionally dated ("effective from"), plus a default hourly rate and a rate override on any timesheet row. Precedence: row override, then project rate, then client rate, then the default. Amounts are calculated from the exact minutes and rounded to the cent (whole units for currencies such as JPY). An entry that no rule prices is named and left off the invoice; nothing is billed at a guessed rate, and a rate quoted in another currency is never converted silently.
+- **Timesheet**: add, edit and delete time entries from the sidebar (start and end time, or just the hours such as `1.5` or `1:30`), mark entries billable or non-billable, filter by date, project, client, billable and not-yet-invoiced, and see raw and billed hours, the billable value and the amount not invoiced yet. You can also type entries straight into the Timesheet sheet.
+- **Currency and tax**: more than 40 currencies (naira by default; dollars, pounds, euros and others, including a few cryptocurrencies) with matching number formats, and configurable tax: no tax by default, presets for common regimes (for example Nigerian VAT at 7.5%) or your own label and rate, applied to the whole invoice or to each line. Changing the currency re-formats figures; it never converts them.
+- **Invoices**: preview the billable time that is not on an invoice yet (optionally for a date range, project or client) with subtotal, tax and total, then generate the invoice as a **Google Doc** in your Drive, with a PDF next to it, your business details, the client's details, one line per entry, the pricing rules, payment terms and notes. Each invoice gets the next number (prefix and starting number are configurable, numbers are never reused), is recorded in an **Invoices** sheet, and its entries are marked as invoiced so they cannot be billed twice. If the timesheet changed after the preview, nothing is created.
+- **Email invoices**: send the invoice as a PDF attachment from your own Google account, with a recipient, subject and message you can edit. The PDF created with the invoice is attached, or a fresh one if you edited the document. The invoice is marked Sent only after the email was accepted.
+- **Payment tracking**: the Invoice tab lists recent invoices with their status (Generated, Sent, Paid, Cancelled) and flags overdue ones; **Mark paid** records the payment date.
+- **Project totals**: billed hours, raw hours, amount and average rate per project, for any date range.
+- **Set Up Sheets** creates the Timesheet, Rates and Invoices sheets (or adds missing columns to existing ones) and never erases anything.
 
-**Working**
+## Install
 
-*   Calendar import by keyword, the `Timesheet` sheet, project analytics, and a guarded `Set Up Sheets` command that builds `Timesheet`, `Rates` and `Invoices`.
-*   **Currency.** The document currency (`Currency.gs`, 42 codes) drives the number format on every money column of every sheet, every figure in the invoice Doc, and every amount in the sidebar. There is no hardcoded `$` anywhere.
-*   **Configurable tax.** `Tax.gs` supplies the presets; the default is **no tax**. The chosen rate can be applied per invoice or per line item, and the invoice states which.
-*   **Billing rates per project or per client.** The `Rates` sheet holds `Scope | Name | Hourly Rate | Currency | Effective From | Notes`. The rate is resolved *when the invoice is built*, most specific first: row `Rate Override` → Project rule → Client rule → `Default Hourly Rate` in Settings. Dated rules mean a rate change is not retroactive. The rule that priced each line is written to the row's `Rate Source` column and summarised on the invoice.
-    **An entry with no resolvable rate is never billed at a stand-in figure** — `buildInvoicePreview` and `generateInvoice` refuse outright and list the offending rows.
-*   **Time rounding.** Durations round to the nearest 6, 15 or 30 minutes (or not at all), with a separate minimum billable increment. Both are stored per document. The timesheet carries `Raw Duration (hrs)` and `Billed Duration (hrs)` side by side, and the sidebar and invoice show the pair (`1.20 → 1.25`) wherever rounding changed the figure.
-*   **Invoice PDFs are created and stored server-side.** `generateInvoice` builds the invoice Google Doc, closes it, exports it as a PDF into the same Drive folder, and records the PDF's file id in the `PDF File ID` column of the `Invoices` sheet. It returns the file id and URL — never a Blob, which cannot cross `google.script.run`.
-*   **Emailing looks the PDF up by id.** `emailInvoice(invoiceNumber, recipientEmail, subject, message)` finds the invoice row, fetches the stored PDF from Drive (falling back to re-exporting the source Doc if the PDF is missing), sends it with `GmailApp`, and only then marks the invoice `Sent`. If the send succeeds but the `Status` write fails, the reply says so rather than claiming both worked.
-*   **The "Generate Invoice" menu item works.** It opens the sidebar and explains the preview-then-generate flow instead of calling `generateInvoice()` with no config and throwing on `config.startDate`.
+**Google Workspace Marketplace:** coming soon.
 
-**Upgrading an existing sheet**
+### Try it from source
 
-`getOrCreateTimesheetSheet()` appends any missing columns to the right of the existing ones and never clears or moves anything. Two old column names are still read: `Duration (hrs)` feeds `Raw Duration (hrs)`, and `Rate ($/hr)` feeds `Rate Override`. A value left in the old rate column therefore still prices its row — and the invoice records it as `Rate Override on timesheet row N`, so it is visible rather than silent. Clear that column if you want the `Rates` sheet to take over.
+**(a) Without any tools**
 
-**Not implemented**
+1. Create a new Google Sheets spreadsheet.
+2. Open **Extensions > Apps Script**.
+3. In **Project Settings** (gear icon), tick **Show "appsscript.json" manifest file in editor**.
+4. For each file in [`src/`](src/), create a file with the same name in the editor (script files for `.gs`, HTML files for `.html`) and paste its contents. Replace the contents of `appsscript.json` with [`src/appsscript.json`](src/appsscript.json). The files are `Code.gs`, `Currency.gs`, `Rates.gs`, `Rounding.gs`, `Tax.gs`, `Sidebar.html`, `Settings.html` and `appsscript.json`.
+5. Name the project **Calcuvoice** (click "Untitled project" at the top), save, then reload the spreadsheet. The menu appears under **Extensions > Calcuvoice** (a script pasted into a spreadsheet shows its menu under the project's name).
 
-*   Custom/branded invoice templates — the `CV_INVOICE_TEMPLATE` setting is stored but the Doc layout is fixed in `createInvoiceDocument`.
-*   Payment tracking beyond the `Status` and `Payment Date` columns.
-*   Cross-currency billing. A rate quoted in a currency other than the document currency is reported and refused; it is not converted. Live `GOOGLEFINANCE` rates lag the market by 10–20 minutes, which is not good enough to price an invoice line silently.
+**(b) With clasp**
 
-**Scopes** (`appsscript.json`): `spreadsheets.currentonly`, `script.container.ui`, `calendar.readonly`, `documents` (build the invoice Doc), `drive.file` (export and store the PDF, app-created files only), `gmail.send`, `userinfo.email`.
+1. Turn on the Apps Script API at https://script.google.com/home/usersettings (once).
+2. In this folder run:
+   ```bash
+   npm install
+   npm run deploy -- login
+   npm run deploy -- setup
+   npm run deploy -- push
+   ```
+3. In the Apps Script editor (`npm run deploy -- open`), choose **Deploy > Test deployments > Install**, then open any spreadsheet and use **Extensions > Calcuvoice**.
 
-## 2. Core Features
+## Usage
 
-*   **Calendar Import:**
-    *   Import Google Calendar events into a Google Sheet.
-    *   Filter events by keywords (e.g., "Project A", "Client B").
-    *   Automatically calculate the duration of each event.
-*   **Timesheet Management:**
-    *   Organize imported events into a clear and easy-to-read timesheet.
-    *   Allow users to set hourly rates for different projects or clients.
-    *   Round durations to a chosen increment with a minimum billable amount.
-    *   Calculate billable totals for each event and for the entire timesheet.
-*   **Invoice Generation:**
-    *   Generate professional invoices from the timesheet data using a Google Docs template.
-    *   Allow users to customize the invoice template with their own branding.
-    *   Generate a PDF of the invoice.
-*   **Email Invoices:**
-    *   Send the PDF invoice directly to the client from within Google Sheets.
+1. **Extensions > Calcuvoice > Set Up Sheets** creates the Timesheet, Rates and Invoices sheets. It can be run again at any time: existing rows are never erased.
+2. **Extensions > Calcuvoice > Settings**: enter your business name, email and address (they appear on invoices), choose the currency, set the tax (none by default), time rounding, your default hourly rate (or leave it empty and use rates only), the invoice number prefix and next number, the days until an invoice is due and your usual payment terms. In **Billing rates** add a rate per client or project and click **Save rates to sheet**. Pick the calendar and keywords the import should use by default.
+3. **Extensions > Calcuvoice > Open Time Tracker** opens the sidebar. On the **Import** tab choose the dates, calendar, client and keywords and click **Import events**, or use **Last 7 days**, **This month** or **Last month**. The menu item **Import Calendar Events** imports the last 7 days from your default calendar with your default keywords and tells you what happened.
+4. On the **Time** tab check the entries, click **Not billable** for time you will not charge, **Edit** to correct an entry, or **Add entry** to record time that is not in your calendar. An end time earlier than the start time means the work ended after midnight. Entries that are on an invoice cannot be changed here.
+5. **Extensions > Calcuvoice > Generate Invoice** opens the **Invoice** tab. Enter the client's name (and optionally email and address), limit the time to bill by dates, project or client if needed, set the due date, payment terms and notes, then click **Preview invoice**. Check the lines, the rates used and the totals, and click **Generate invoice**. Open the document from the link to review it.
+6. In the **Email invoice** box that appears, check the recipient, subject and message and click **Send email**. Later, use **Email** or **Mark paid** in the **Recent invoices** list.
+7. The **Projects** tab shows the totals per project for the dates you choose.
 
-## 3. Technical Stack
+You can also work in the sheets directly. In the Timesheet sheet, type the date, the raw duration in hours (or start and end times), client and project; an empty Billable cell counts as billable. To bill an entry again (for example after cancelling an invoice), uncheck Invoiced and clear Invoice # in its row. To keep an imported meeting out of invoices, mark it non-billable rather than deleting the row: a deleted event is imported again the next time you import those dates.
 
-*   **Backend:** Google Apps Script, using the `Calendar` Advanced Service and the `Gmail` API.
-*   **Frontend:** A sidebar built with HTML Service for configuring settings, importing events, and generating invoices.
-*   **Templates:** Google Docs will be used for the invoice templates.
-*   **Data Storage:** All data will be stored in the user's Google Sheet.
+## Permissions
 
-## 4. Implementation Roadmap
+| Scope | Why |
+|---|---|
+| `https://www.googleapis.com/auth/spreadsheets.currentonly` | Read and write the Timesheet, Rates and Invoices sheets of the spreadsheet where you use the add-on. No other spreadsheet is accessed. |
+| `https://www.googleapis.com/auth/script.container.ui` | Show the Calcuvoice menu, sidebar, Settings dialog and messages inside Google Sheets. |
+| `https://www.googleapis.com/auth/calendar` | Read the events of the calendar you choose, for the dates you choose, when you click Import, and list your calendars for the calendar picker. Calcuvoice never creates, changes or deletes calendar events. (A sensitive scope. Google's reference lists `calendar.readonly` for the read methods too, but this repository's checker, built from the Apps Script typings, requires `calendar` for `CalendarApp`, so that is what is requested; see TESTING.md.) |
+| `https://www.googleapis.com/auth/documents` | Create each invoice as a Google Doc in your Drive. |
+| `https://www.googleapis.com/auth/drive.file` | Save the invoice PDF next to the invoice document, read it back to attach it to an email, and move an unfinished invoice document to the bin if creating it fails. Only files Calcuvoice created itself. |
+| `https://www.googleapis.com/auth/script.send_mail` | Send an invoice email with the PDF attached, from your account, to the address you enter, only when you click Send. (Calcuvoice cannot read your mail.) |
+| `https://www.googleapis.com/auth/userinfo.email` | Suggest your own email address as the business email shown on invoices until you set one in Settings. |
 
-### Phase 1: Single-User (MVP)
-*   Implement the core functionality for a single user.
-*   Build the sidebar UI for importing calendar events and configuring settings.
-*   Create a default invoice template in Google Docs.
-*   Implement the logic for generating and emailing invoices.
+## Privacy
 
-### Phase 2: Multi-Calendar/Team
-*   Add support for importing events from multiple calendars.
-*   Allow for multiple team members to track their time on the same sheet.
-*   Add a feature to generate a consolidated invoice for the entire team.
+Your data stays in your Google account: time entries, rates and the invoice log are stored in your spreadsheet, invoices are Google Docs and PDF files in your Drive, and settings (including the currency, tax and rounding rules) are saved in the spreadsheet's document properties. Calendar events are read only when you import, only for the dates and calendar you choose; an event's title, start and end time and ID are written to the Timesheet sheet, and its description is only read to match your keywords. Invoice emails are sent through Google's Apps Script mail service from your account, only to the recipients you enter. Calcuvoice calls no external services (no exchange rates are read: the currency only changes how amounts are shown), loads no third-party scripts, fonts or trackers, and collects no analytics.
 
-### Phase 3: Approvals
-*   Add an approval workflow for timesheets. For example, a team member could submit their timesheet for approval by a manager.
-*   Send email notifications for approval requests.
+## Development
 
-### Phase 4: Templates/Library
-*   Create a library of pre-built invoice templates.
-*   Allow users to save and share their own custom templates.
+```bash
+npm install
+npm test          # static checks, runtime smoke tests and unit tests (node:test)
+npm run test:ui   # renders the sidebar and the Settings dialog in headless Chromium (needs: npx playwright install chromium)
+npm run check     # readable static-check report
+```
 
-## 5. Market and Competition
+Layout:
 
-*   **Target Audience:** Freelancers, consultants, and small businesses.
-*   **Key Competitors:** There are many time tracking and invoicing tools available, but many are standalone applications that don't integrate directly with Google Sheets. Some popular tools include Harvest, Toggl, and FreshBooks.
-*   **Competitive Advantage:**
-    *   **Deep Integration with Google Workspace:** The entire workflow is contained within Google Sheets, Calendar, and Gmail.
-    *   **Cost-Effective:** A free or low-cost alternative to paid invoicing software.
-    *   **Simplicity:** Easy to set up and use, with no need to learn a new application.
+- `src/`: the add-on (Apps Script server code `Code.gs`, HTML pages, `appsscript.json`)
+- `test/`: unit tests (`calcuvoice.test.mjs`) and the generic static and smoke tests
+- `test-ui/`: browser tests: the generic page test and `calcuvoice-flows.test.mjs`, which drives import, editing, invoicing, email and settings with realistic data
+- `tools/`: the Apps Script mock runtime, static checker, browser harness and clasp deploy helper
+- `specs/`: original design documents (many ideas there are not implemented; the features above describe what the add-on does)
 
-## 6. Go-To-Market Strategy
+See [TESTING.md](TESTING.md) for the test report and [CHANGELOG.md](CHANGELOG.md) for changes.
 
-*   **Positioning:** "The easiest way to turn your Google Calendar into billable hours."
-*   **Distribution:** Publish on the Google Workspace Marketplace.
-*   **Content:** Create tutorials and guides for freelancers and small businesses on how to streamline their billing process.
+## Contributing
 
-## 7. Technical Feasibility and Quotas
+Issues and pull requests are welcome on GitHub: https://github.com/Primus-Izzy/Calcuvoice. Please run `npm test` and `npm run test:ui` before opening a pull request.
 
-*   The application is technically feasible using Google Apps Script.
-*   **Quotas to consider:**
-    *   **Calendar API usage:** The number of calendar events that can be retrieved in a single day is limited.
-    *   **Email quota:** The number of emails that can be sent per day is limited.
-    *   **Script runtime:** The invoice generation process could be slow if there are many line items.
+## License
+
+MIT, see [LICENSE](LICENSE).

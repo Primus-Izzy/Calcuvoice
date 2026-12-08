@@ -316,7 +316,7 @@
         }
     </style>
 </head>
-<body>
+<body data-initial-tab="<?= initialTab ?>">
     <div class="container">
         <div class="header">
             <h1>Calcuvoice</h1>
@@ -366,9 +366,10 @@
 
                 <button class="btn btn-primary btn-full" onclick="importEvents()" id="import-btn">Import events</button>
 
-                <div class="row-2" style="margin-top: 8px;">
+                <div class="row-2" style="margin-top: 8px; grid-template-columns: 1fr 1fr 1fr;">
                     <button class="btn btn-secondary btn-small" onclick="importLastWeek()">Last 7 days</button>
                     <button class="btn btn-secondary btn-small" onclick="importThisMonth()">This month</button>
+                    <button class="btn btn-secondary btn-small" onclick="importLastMonth()">Last month</button>
                 </div>
             </div>
 
@@ -442,7 +443,53 @@
                 </label>
             </div>
 
-            <button class="btn btn-secondary btn-full btn-small" onclick="refreshTimesheet()">Refresh</button>
+            <div class="row-2">
+                <button class="btn btn-secondary btn-small" onclick="refreshTimesheet()">Refresh</button>
+                <button class="btn btn-primary btn-small" onclick="showEntryForm()" id="add-entry-btn">Add entry</button>
+            </div>
+
+            <div id="entry-panel" class="panel hidden" style="margin-top: 10px;">
+                <h3 id="entry-title">Add a time entry</h3>
+                <div class="form-group">
+                    <label class="form-label" for="entry-date">Date</label>
+                    <input type="date" class="form-input" id="entry-date">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-start">Start and end time (an end before the start means after midnight)</label>
+                    <div class="date-range">
+                        <input type="time" class="form-input" id="entry-start" aria-label="Start time">
+                        <input type="time" class="form-input" id="entry-end" aria-label="End time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-hours">Or just the hours (1.5 or 1:30)</label>
+                    <input type="text" class="form-input" id="entry-hours" placeholder="e.g. 1:45">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-client">Client</label>
+                    <input type="text" class="form-input" id="entry-client" maxlength="200" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-project">Project</label>
+                    <input type="text" class="form-input" id="entry-project" maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-description">Description</label>
+                    <input type="text" class="form-input" id="entry-description" maxlength="1000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="entry-rate">Rate override per hour</label>
+                    <input type="text" class="form-input" id="entry-rate" placeholder="Empty = use the Rates sheet">
+                </div>
+                <label class="checkbox-row" for="entry-billable">
+                    <input type="checkbox" id="entry-billable" checked>
+                    Billable
+                </label>
+                <div class="row-2" style="margin-top: 10px;">
+                    <button class="btn btn-primary btn-small" onclick="saveEntry()" id="entry-save-btn">Save entry</button>
+                    <button class="btn btn-secondary btn-small" onclick="hideEntryForm()">Cancel</button>
+                </div>
+            </div>
 
             <div id="timesheet-warnings" style="margin-top: 10px;"></div>
             <div id="timesheet-entries" style="margin-top: 10px;"></div>
@@ -496,10 +543,7 @@
                     <input type="date" class="form-input" id="due-date">
                 </div>
 
-                <label class="checkbox-row" for="uninvoiced-entries-only">
-                    <input type="checkbox" id="uninvoiced-entries-only" checked>
-                    Uninvoiced entries only
-                </label>
+                <div class="note">An invoice contains billable time that is not on an invoice yet.</div>
             </div>
 
             <div class="panel">
@@ -524,10 +568,32 @@
                 <div style="margin-top: 12px;">
                     <button class="btn btn-success btn-full" onclick="generateInvoiceNow()" id="generate-btn">Generate invoice</button>
                 </div>
-                <div style="margin-top: 8px;">
-                    <button class="btn btn-secondary btn-full" onclick="emailInvoiceNow()" id="email-btn" disabled>Email invoice</button>
+            </div>
+
+            <div id="email-panel" class="panel hidden" style="margin-top: 12px;">
+                <h3 id="email-title">Email invoice</h3>
+                <div class="form-group">
+                    <label class="form-label" for="email-to">To (several addresses: separate with commas)</label>
+                    <input type="text" class="form-input" id="email-to" placeholder="client@example.com">
                 </div>
-                <div class="note" id="email-note">Generate the invoice first — the PDF has to exist before it can be sent.</div>
+                <div class="form-group">
+                    <label class="form-label" for="email-subject">Subject</label>
+                    <input type="text" class="form-input" id="email-subject" maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email-message">Message</label>
+                    <textarea class="form-textarea" id="email-message" rows="6"></textarea>
+                </div>
+                <div class="row-2">
+                    <button class="btn btn-success btn-small" onclick="sendInvoiceEmail()" id="email-send-btn">Send email</button>
+                    <button class="btn btn-secondary btn-small" onclick="hideEmailPanel()">Cancel</button>
+                </div>
+                <div class="note">Sent from your account with a PDF attached. The invoice is only marked Sent after the email has been accepted.</div>
+            </div>
+
+            <div class="panel" style="margin-top: 12px;">
+                <h3>Recent invoices</h3>
+                <div id="invoices-list"><div class="empty">Loading invoices...</div></div>
             </div>
 
             <div id="invoice-loading" class="loading hidden">Working on the invoice...</div>
@@ -554,6 +620,11 @@
         var currentSettings = null;
         var currentPreview = null;
         var generatedInvoice = null;
+        var todayKey = localDayKey(new Date());   // replaced by the spreadsheet's date from the server
+        var entriesByRow = {};
+        var editingEntry = null;
+        var invoicesByNumber = {};
+        var emailingInvoice = '';
 
         function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
@@ -562,8 +633,23 @@
             return (s.indexOf('http://') === 0 || s.indexOf('https://') === 0) ? s : '#';
         }
 
-        function formatDate(date) {
-            return date.toISOString().split('T')[0];
+        function localDayKey(date) {
+            var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+            return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+        }
+
+        // Calendar arithmetic on yyyy-MM-dd keys (no time zones involved).
+        function addDaysKey(key, days) {
+            var p = key.split('-').map(Number);
+            var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+            return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+        }
+
+        function monthStartKey(key) { return key.slice(0, 8) + '01'; }
+
+        function monthEndKey(key) {
+            var p = key.split('-').map(Number);
+            return key.slice(0, 8) + ('0' + new Date(Date.UTC(p[0], p[1], 0)).getUTCDate()).slice(-2);
         }
 
         function hours(value) {
@@ -595,7 +681,6 @@
             for (var i = 0; i < loaders.length; i++) loaders[i].classList.add('hidden');
             var buttons = document.querySelectorAll('.btn');
             for (var j = 0; j < buttons.length; j++) buttons[j].disabled = false;
-            document.getElementById('email-btn').disabled = !generatedInvoice;
         }
 
         function switchTab(tabName, element) {
@@ -604,10 +689,12 @@
             var panels = document.querySelectorAll('.tab-content');
             for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
 
-            if (element) element.classList.add('active');
+            var tab = element || document.getElementById('tab-' + tabName);
+            if (tab) tab.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
 
             if (tabName === 'timesheet') refreshTimesheet();
+            if (tabName === 'invoice') refreshInvoices();
             if (tabName === 'projects') refreshProjects();
         }
 
@@ -663,25 +750,29 @@
             document.getElementById('import-stats').classList.remove('hidden');
 
             if (result.eventsImported === 0) {
-                showMessage('No calendar events matched those dates and keywords. Nothing was added.', 'info');
+                showMessage('Nothing was added. ' + (result.message || ''), 'info');
             } else {
-                showMessage('Imported ' + result.eventsImported + ' event(s).', 'success');
+                showMessage(result.message, 'success');
             }
         }
 
-        function importLastWeek() {
-            var endDate = new Date();
-            var startDate = new Date(endDate.getTime() - 7 * 24 * 60 * 60 * 1000);
-            document.getElementById('import-start-date').value = formatDate(startDate);
-            document.getElementById('import-end-date').value = formatDate(endDate);
+        function setImportRange(start, end) {
+            document.getElementById('import-start-date').value = start;
+            document.getElementById('import-end-date').value = end;
             importEvents();
         }
 
+        function importLastWeek() {
+            setImportRange(addDaysKey(todayKey, -6), todayKey);
+        }
+
         function importThisMonth() {
-            var now = new Date();
-            document.getElementById('import-start-date').value = formatDate(new Date(now.getFullYear(), now.getMonth(), 1));
-            document.getElementById('import-end-date').value = formatDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-            importEvents();
+            setImportRange(monthStartKey(todayKey), monthEndKey(todayKey));
+        }
+
+        function importLastMonth() {
+            var end = addDaysKey(monthStartKey(todayKey), -1);
+            setImportRange(monthStartKey(end), end);
         }
 
         /* ---------------- Timesheet ---------------- */
@@ -746,15 +837,25 @@
                 return;
             }
 
-            container.innerHTML = result.data.map(function(entry) {
+            entriesByRow = {};
+            result.data.forEach(function(entry) { entriesByRow[entry.row] = entry; });
+            var note = result.summary.totalEntries > result.shownEntries
+                ? '<div class="note">Showing the newest ' + escapeHtml(result.shownEntries) + ' of ' + escapeHtml(result.summary.totalEntries) +
+                    ' entries. The totals above and the invoices use all of them; use the filters to narrow the list.</div>'
+                : '';
+
+            container.innerHTML = note + result.data.map(function(entry) {
                 var parts = [];
                 parts.push('<div class="entry">');
                 parts.push('<div class="entry-top"><span class="entry-project">' + escapeHtml(entry.project || 'Untitled') +
                     '</span><span class="entry-amount">' + escapeHtml(entry.amountDisplay) + '</span></div>');
                 parts.push('<div class="entry-meta">' + escapeHtml(entry.date) + ' · ' + escapeHtml(hoursPair(entry)) +
-                    ' · ' + escapeHtml(entry.rateDisplay) + '/hr</div>');
+                    ' · ' + escapeHtml(entry.rateDisplay) + '/hr' + (entry.billable ? '' : ' · not billable') + '</div>');
                 if (entry.client) {
                     parts.push('<div class="entry-meta">Client: ' + escapeHtml(entry.client) + '</div>');
+                }
+                if (entry.description) {
+                    parts.push('<div class="entry-meta">' + escapeHtml(entry.description) + '</div>');
                 }
                 if (entry.invoiced) {
                     parts.push('<div class="entry-meta">Invoiced on ' + escapeHtml(entry.invoiceNumber || 'an earlier invoice') + '</div>');
@@ -766,16 +867,25 @@
                     parts.push('<div class="entry-warn">' + escapeHtml(entry.rateError) + '</div>');
                 }
                 if (!entry.invoiced) {
-                    parts.push('<div class="entry-actions"><button class="btn btn-secondary btn-small" onclick="toggleBillable(' +
-                        escapeHtml(entry.row) + ', ' + (entry.billable ? 'false' : 'true') + ')">' +
-                        (entry.billable ? 'Mark non-billable' : 'Mark billable') + '</button></div>');
+                    parts.push('<div class="entry-actions row-2" style="grid-template-columns: 1fr 1fr 1fr;">' +
+                        '<button class="btn btn-secondary btn-small" data-action="billable" data-row="' + escapeHtml(entry.row) + '">' +
+                        (entry.billable ? 'Not billable' : 'Billable') + '</button>' +
+                        '<button class="btn btn-secondary btn-small" data-action="edit" data-row="' + escapeHtml(entry.row) + '">Edit</button>' +
+                        '<button class="btn btn-secondary btn-small" data-action="delete" data-row="' + escapeHtml(entry.row) + '">Delete</button>' +
+                        '</div>');
                 }
                 parts.push('</div>');
                 return parts.join('');
             }).join('');
         }
 
+        // What the list showed for an entry, so the server can refuse a change if the row moved.
+        function expectedOf(entry) {
+            return { date: entry.date, project: entry.project, hours: entry.rawHours };
+        }
+
         function toggleBillable(sheetRow, billable) {
+            var entry = entriesByRow[sheetRow];
             google.script.run
                 .withSuccessHandler(function(result) {
                     if (result && result.success) {
@@ -785,8 +895,95 @@
                     }
                 })
                 .withFailureHandler(onError)
-                .setEntryBillable(sheetRow, billable);
+                .setEntryBillable(sheetRow, billable, entry ? expectedOf(entry) : null);
         }
+
+        function deleteEntry(sheetRow) {
+            var entry = entriesByRow[sheetRow];
+            if (!entry || !window.confirm('Delete the entry for "' + (entry.project || 'Untitled') + '" on ' + entry.date + '? This cannot be undone.')) return;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result && result.success) {
+                        showMessage('Entry deleted.', 'success');
+                        refreshTimesheet();
+                    } else {
+                        showMessage('Could not delete that row: ' + ((result && result.error) || 'unknown error'), 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .deleteTimesheetEntry(sheetRow, expectedOf(entry));
+        }
+
+        /* ---------------- Entry form ---------------- */
+
+        function showEntryForm(entry) {
+            editingEntry = entry ? { row: entry.row, expected: expectedOf(entry) } : null;
+            document.getElementById('entry-title').textContent = entry ? 'Edit time entry' : 'Add a time entry';
+            document.getElementById('entry-save-btn').textContent = entry ? 'Save changes' : 'Save entry';
+            var hasTimes = entry && entry.startTime && entry.endTime;
+            document.getElementById('entry-date').value = entry ? entry.date : todayKey;
+            document.getElementById('entry-start').value = hasTimes ? entry.startTime : '';
+            document.getElementById('entry-end').value = hasTimes ? entry.endTime : '';
+            document.getElementById('entry-hours').value = entry && !hasTimes && entry.rawHours !== null ? String(entry.rawHours) : '';
+            document.getElementById('entry-client').value = entry ? entry.client : '';
+            document.getElementById('entry-project').value = entry ? entry.project : '';
+            document.getElementById('entry-description').value = entry ? entry.description : '';
+            document.getElementById('entry-rate').value = entry && entry.rateOverride !== '' && entry.rateOverride !== null ? String(entry.rateOverride) : '';
+            document.getElementById('entry-billable').checked = entry ? entry.billable : true;
+            document.getElementById('entry-panel').classList.remove('hidden');
+            document.getElementById('entry-panel').scrollIntoView({ block: 'nearest' });
+            document.getElementById('entry-project').focus();
+        }
+
+        function hideEntryForm() {
+            editingEntry = null;
+            document.getElementById('entry-panel').classList.add('hidden');
+        }
+
+        function saveEntry() {
+            var entry = {
+                date: document.getElementById('entry-date').value,
+                startTime: document.getElementById('entry-start').value,
+                endTime: document.getElementById('entry-end').value,
+                hours: document.getElementById('entry-hours').value,
+                client: document.getElementById('entry-client').value,
+                project: document.getElementById('entry-project').value,
+                description: document.getElementById('entry-description').value,
+                rateOverride: document.getElementById('entry-rate').value,
+                billable: document.getElementById('entry-billable').checked
+            };
+            var button = document.getElementById('entry-save-btn');
+            button.disabled = true;
+            clearMessage();
+            var call = google.script.run
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    if (result && result.success) {
+                        showMessage(editingEntry ? 'Entry saved.' : 'Entry added.', 'success');
+                        hideEntryForm();
+                        refreshTimesheet();
+                    } else {
+                        showMessage((result && result.error) || 'The entry was not saved.', 'error');
+                    }
+                })
+                .withFailureHandler(onError);
+            if (editingEntry) call.updateTimesheetEntry(editingEntry.row, entry, editingEntry.expected);
+            else call.addTimesheetEntry(entry);
+        }
+
+        // Buttons inside the lists carry data-action and data-row (no inline code with user data).
+        document.addEventListener('click', function(event) {
+            var button = event.target.closest ? event.target.closest('[data-action]') : null;
+            if (!button) return;
+            var row = button.getAttribute('data-row');
+            var action = button.getAttribute('data-action');
+            if (action === 'billable') toggleBillable(Number(row), !entriesByRow[row].billable);
+            if (action === 'edit') showEntryForm(entriesByRow[row]);
+            if (action === 'delete') deleteEntry(Number(row));
+            var number = button.getAttribute('data-number');
+            if (action === 'email-invoice') showEmailPanel(number);
+            if (action === 'paid-invoice') markInvoicePaid(number);
+        });
 
         /* ---------------- Invoice ---------------- */
 
@@ -800,7 +997,6 @@
                 endDate: document.getElementById('invoice-end-date').value,
                 project: document.getElementById('invoice-project-filter').value.trim(),
                 clientFilter: document.getElementById('invoice-client-filter').value.trim(),
-                uninvoicedOnly: document.getElementById('uninvoiced-entries-only').checked,
                 paymentTerms: document.getElementById('payment-terms').value.trim(),
                 notes: document.getElementById('invoice-notes').value.trim()
             };
@@ -815,7 +1011,7 @@
 
             clearMessage();
             generatedInvoice = null;
-            document.getElementById('email-btn').disabled = true;
+            hideEmailPanel();
             document.getElementById('invoice-loading').classList.remove('hidden');
             document.getElementById('preview-btn').disabled = true;
 
@@ -859,8 +1055,6 @@
 
             document.getElementById('preview-content').innerHTML = lines.join('');
             document.getElementById('invoice-preview').classList.remove('hidden');
-            document.getElementById('email-note').textContent =
-                'Generate the invoice first — the PDF has to exist before it can be sent.';
         }
 
         function generateInvoiceNow() {
@@ -876,7 +1070,10 @@
             google.script.run
                 .withSuccessHandler(onInvoiceGenerated)
                 .withFailureHandler(onError)
-                .generateInvoice(getInvoiceConfig());
+                .generateInvoice(Object.assign(getInvoiceConfig(), {
+                    expectedTotal: currentPreview.total,
+                    expectedEntries: currentPreview.entries.length
+                }));
         }
 
         function onInvoiceGenerated(result) {
@@ -890,9 +1087,10 @@
                 showMessage((result && result.error) || 'The invoice was not created.', 'error', details);
                 return;
             }
+            document.getElementById('invoice-preview').classList.remove('hidden');
 
             generatedInvoice = result;
-            document.getElementById('email-btn').disabled = false;
+            currentPreview = null;
 
             var extra = [];
             extra.push('<div class="summary-line"><span>Invoice</span><span>' + escapeHtml(result.invoiceNumber) + '</span></div>');
@@ -902,49 +1100,127 @@
             if (!result.pdfGenerated) {
                 extra.push('<div class="note">The PDF could not be created. Emailing will re-export it from the document.</div>');
             }
-            document.getElementById('preview-content').innerHTML += extra.join('');
-            document.getElementById('email-note').textContent = 'Ready to email. The invoice is only marked Sent after Gmail accepts it.';
+            document.getElementById('preview-content').innerHTML = extra.join('');
+            document.getElementById('generate-btn').classList.add('hidden');
 
             showMessage('Invoice ' + result.invoiceNumber + ' created. Total ' + result.totalDisplay + '.', 'success');
+            showEmailPanel(result.invoiceNumber);
+            refreshInvoices();
         }
 
-        function emailInvoiceNow() {
-            if (!generatedInvoice) {
-                showMessage('Generate the invoice before emailing it.', 'error');
-                return;
-            }
+        function showEmailPanel(invoiceNumber) {
+            emailingInvoice = invoiceNumber;
+            document.getElementById('email-title').textContent = 'Email invoice ' + invoiceNumber;
+            document.getElementById('email-panel').classList.remove('hidden');
+            document.getElementById('email-to').value = '';
+            document.getElementById('email-subject').value = '';
+            document.getElementById('email-message').value = 'Loading...';
+            document.getElementById('email-panel').scrollIntoView({ block: 'nearest' });
+            google.script.run
+                .withSuccessHandler(function(defaults) {
+                    if (emailingInvoice !== invoiceNumber) return;
+                    if (!defaults || !defaults.success) {
+                        document.getElementById('email-message').value = '';
+                        showMessage((defaults && defaults.error) || 'Could not prepare the email.', 'error');
+                        return;
+                    }
+                    document.getElementById('email-to').value = defaults.to || document.getElementById('client-email').value.trim();
+                    document.getElementById('email-subject').value = defaults.subject;
+                    document.getElementById('email-message').value = defaults.message;
+                })
+                .withFailureHandler(onError)
+                .getInvoiceEmailDefaults(invoiceNumber);
+        }
 
-            var config = getInvoiceConfig();
-            if (!config.clientEmail) {
-                showMessage('Enter the client email address.', 'error');
-                return;
-            }
+        function hideEmailPanel() {
+            emailingInvoice = '';
+            document.getElementById('email-panel').classList.add('hidden');
+        }
 
-            var subject = 'Invoice ' + generatedInvoice.invoiceNumber;
-            var message = 'Dear ' + config.clientName + ',\n\n' +
-                'Please find attached invoice ' + generatedInvoice.invoiceNumber + ' for services rendered.\n\n' +
-                'Total: ' + generatedInvoice.totalDisplay + '\n\nThank you.';
-
+        function sendInvoiceEmail() {
+            if (!emailingInvoice) return;
             clearMessage();
-            document.getElementById('email-btn').disabled = true;
+            document.getElementById('email-send-btn').disabled = true;
             document.getElementById('invoice-loading').classList.remove('hidden');
-
             google.script.run
                 .withSuccessHandler(onInvoiceEmailed)
                 .withFailureHandler(onError)
-                .emailInvoice(generatedInvoice.invoiceNumber, config.clientEmail, subject, message);
+                .emailInvoice(emailingInvoice,
+                    document.getElementById('email-to').value,
+                    document.getElementById('email-subject').value,
+                    document.getElementById('email-message').value);
         }
 
         function onInvoiceEmailed(result) {
-            document.getElementById('email-btn').disabled = false;
+            document.getElementById('email-send-btn').disabled = false;
             document.getElementById('invoice-loading').classList.add('hidden');
 
             if (result && result.success) {
                 var suffix = result.statusRecorded ? '' : ' The invoice was sent, but its Status column was not updated: ' + result.statusError;
                 showMessage(result.message + '.' + suffix, result.statusRecorded ? 'success' : 'info');
+                hideEmailPanel();
+                refreshInvoices();
             } else {
                 showMessage('Not sent: ' + ((result && result.error) || 'unknown error'), 'error');
             }
+        }
+
+        /* ---------------- Recent invoices ---------------- */
+
+        function refreshInvoices() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    var list = document.getElementById('invoices-list');
+                    if (!result || !result.success) {
+                        list.innerHTML = '<div class="empty">' + escapeHtml('Could not read the invoices: ' + ((result && result.error) || 'unknown error')) + '</div>';
+                        return;
+                    }
+                    invoicesByNumber = {};
+                    if (!result.invoices.length) {
+                        list.innerHTML = '<div class="empty">No invoices yet.</div>';
+                        return;
+                    }
+                    list.innerHTML = result.invoices.map(function(invoice) {
+                        invoicesByNumber[invoice.number] = invoice;
+                        var status = invoice.status + (invoice.overdue ? ' (overdue)' : '');
+                        var parts = ['<div class="entry">'];
+                        parts.push('<div class="entry-top"><span class="entry-project">' + escapeHtml(invoice.number) +
+                            '</span><span class="entry-amount">' + escapeHtml(invoice.totalDisplay) + '</span></div>');
+                        parts.push('<div class="entry-meta">' + escapeHtml(invoice.clientName) + ' · ' + escapeHtml(status) + '</div>');
+                        parts.push('<div class="entry-meta">' + escapeHtml('Issued ' + invoice.dateGenerated +
+                            (invoice.dueDate ? ', due ' + invoice.dueDate : '') +
+                            (invoice.sentDate ? ', sent ' + invoice.sentDate : '') +
+                            (invoice.paymentDate ? ', paid ' + invoice.paymentDate : '')) + '</div>');
+                        var actions = '';
+                        if (invoice.documentUrl) {
+                            actions += '<a class="link-btn" href="' + escapeHtml(safeUrl(invoice.documentUrl)) + '" target="_blank">Open</a> ';
+                        }
+                        if (invoice.status !== 'Cancelled') {
+                            actions += '<button class="btn btn-secondary btn-small" data-action="email-invoice" data-number="' + escapeHtml(invoice.number) + '">Email</button> ';
+                        }
+                        if (invoice.status !== 'Paid' && invoice.status !== 'Cancelled') {
+                            actions += '<button class="btn btn-secondary btn-small" data-action="paid-invoice" data-number="' + escapeHtml(invoice.number) + '">Mark paid</button>';
+                        }
+                        parts.push('<div class="entry-actions">' + actions + '</div></div>');
+                        return parts.join('');
+                    }).join('');
+                })
+                .withFailureHandler(onError)
+                .getInvoiceRecords();
+        }
+
+        function markInvoicePaid(invoiceNumber) {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result && result.success) {
+                        showMessage('Invoice ' + invoiceNumber + ' marked paid on ' + result.paymentDate + '.', 'success');
+                        refreshInvoices();
+                    } else {
+                        showMessage((result && result.error) || 'The invoice was not updated.', 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .updateInvoiceStatus(invoiceNumber, 'Paid');
         }
 
         /* ---------------- Projects ---------------- */
@@ -995,13 +1271,19 @@
         /* ---------------- Boot ---------------- */
 
         document.addEventListener('DOMContentLoaded', function() {
-            var today = new Date();
-            var lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-            var dueDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+            google.script.run
+                .withSuccessHandler(function(context) {
+                    todayKey = context.today;
+                    document.getElementById('import-start-date').value = addDaysKey(todayKey, -6);
+                    document.getElementById('import-end-date').value = todayKey;
+                    document.getElementById('due-date').value = addDaysKey(todayKey, context.dueDays);
+                    document.getElementById('payment-terms').value = context.paymentTerms || '';
+                })
+                .withFailureHandler(onError)
+                .getSidebarContext();
 
-            document.getElementById('import-start-date').value = formatDate(lastWeek);
-            document.getElementById('import-end-date').value = formatDate(today);
-            document.getElementById('due-date').value = formatDate(dueDate);
+            var initialTab = document.body.getAttribute('data-initial-tab') || 'import';
+            if (initialTab !== 'import') switchTab(initialTab);
 
             google.script.run
                 .withSuccessHandler(function(settings) {

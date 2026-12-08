@@ -149,12 +149,13 @@ function applyTimeRounding_(rawHours, settings) {
 }
 
 /**
- * Hours to four decimals — enough for a 6-minute grid without float noise.
+ * Hours to six decimals: enough that minutes x rate rounds to the same cent as the exact figure
+ * (four decimals billed a cent too much for, say, 37 minutes at 95 an hour), without float noise.
  */
 function roundHours_(hours) {
   var n = Number(hours);
   if (!isFinite(n)) return null;
-  return Math.round(n * 10000) / 10000;
+  return Math.round(n * 1000000) / 1000000;
 }
 
 /**

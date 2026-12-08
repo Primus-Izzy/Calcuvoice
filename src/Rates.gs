@@ -27,14 +27,21 @@ var RATE_HEADERS = ['Scope', 'Name', 'Hourly Rate', 'Currency', 'Effective From'
 var RATE_SCOPES = ['Client', 'Project'];
 
 /**
- * Builds (or rebuilds) the Rates sheet with headers only. No example rows: a
- * sample rate sitting in a rate table is a number waiting to be invoiced by
- * mistake.
+ * Gets the Rates sheet, creating it with headers only when it does not exist. No example rows: a
+ * sample rate sitting in a rate table is a number waiting to be invoiced by mistake. An existing
+ * sheet keeps every row; one that does not look like a rate table is refused, never rebuilt.
  */
-function setupRatesSheet_(spreadsheet) {
+function getOrCreateRatesSheet_(spreadsheet) {
   var sheet = spreadsheet.getSheetByName(RATES_SHEET_NAME);
   if (sheet) {
-    sheet.clear();
+    var existing = readHeaders_(sheet);
+    if (existing.join('') !== '' || sheet.getLastRow() > 1) {
+      if (existing.indexOf('Scope') === -1 || existing.indexOf('Name') === -1) {
+        throw new Error('A sheet named "' + RATES_SHEET_NAME + '" already exists but it does not look like a Calcuvoice rate table ' +
+          '(it has no Scope or Name column). Rename it and try again; nothing was changed.');
+      }
+      return sheet;
+    }
   } else {
     sheet = spreadsheet.insertSheet(RATES_SHEET_NAME);
   }
@@ -84,7 +91,7 @@ function getBillingRates() {
         success: false,
         rates: [],
         problems: [],
-        error: 'There is no "' + RATES_SHEET_NAME + '" sheet yet. Run Calcuvoice ▸ Set Up Sheets to create it.'
+        error: 'There is no "' + RATES_SHEET_NAME + '" sheet yet. Choose Extensions > Calcuvoice > Set Up Sheets to create it.'
       };
     }
 
@@ -189,7 +196,7 @@ function saveBillingRates(rows) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss ? ss.getSheetByName(RATES_SHEET_NAME) : null;
     if (!sheet) {
-      return { success: false, error: 'There is no "' + RATES_SHEET_NAME + '" sheet yet. Run Calcuvoice ▸ Set Up Sheets first.' };
+      return { success: false, error: 'There is no "' + RATES_SHEET_NAME + '" sheet yet. Choose Extensions > Calcuvoice > Set Up Sheets first.' };
     }
 
     var input = Array.isArray(rows) ? rows : [];
@@ -217,18 +224,31 @@ function saveBillingRates(rows) {
     }
 
     var existingRows = sheet.getLastRow() - 1;
+    // Rows that cannot be read as a rate (a typo in Scope, a text rate, ...) are not shown in the
+    // dialog, so they are kept below the saved rates exactly as they are instead of being erased.
+    var unreadable = [];
     if (existingRows > 0) {
+      var existingRange = sheet.getRange(2, 1, existingRows, RATE_HEADERS.length);
+      var existing = existingRange.getValues();
+      var existingFormulas = existingRange.getFormulas();
+      existing.forEach(function (row, i) {
+        if (parseRateRow_(row, i + 2, currencyCodes).problem) {
+          // A formula stays a formula instead of being frozen into the value it showed.
+          unreadable.push(row.map(function (cell, c) { return existingFormulas[i][c] || cell; }));
+        }
+      });
       sheet.getRange(2, 1, existingRows, RATE_HEADERS.length).clearContent();
     }
 
-    if (clean.length) {
-      var values = clean.map(function (rule) {
-        return [rule.scope, rule.name, rule.rate, rule.currencyCode, rule.effectiveFrom, rule.notes];
-      });
+    var values = clean.map(function (rule) {
+      return [rule.scope, sheetText_(rule.name), rule.rate, rule.currencyCode, rule.effectiveFrom, sheetText_(rule.notes)];
+    }).concat(unreadable);
+    if (values.length) {
+      ensureRowCapacity_(sheet, values.length + 1);
       sheet.getRange(2, 1, values.length, RATE_HEADERS.length).setValues(values);
     }
 
-    return { success: true, saved: clean.length, cleared: existingRows };
+    return { success: true, saved: clean.length, kept: unreadable.length, cleared: existingRows };
 
   } catch (error) {
     return { success: false, error: error.toString() };

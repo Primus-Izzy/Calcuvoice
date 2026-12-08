@@ -204,9 +204,24 @@
                     </div>
                 </div>
 
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="invoicePrefix">Invoice Prefix</label>
+                        <input type="text" id="invoicePrefix" placeholder="INV" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="nextInvoiceNumber">Next invoice number</label>
+                        <input type="number" id="nextInvoiceNumber" min="1" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="dueDays">Days until due</label>
+                        <input type="number" id="dueDays" min="0" max="365" step="1">
+                    </div>
+                </div>
                 <div class="form-group">
-                    <label for="invoicePrefix">Invoice Prefix</label>
-                    <input type="text" id="invoicePrefix" placeholder="INV">
+                    <label for="paymentTerms">Default payment terms</label>
+                    <input type="text" id="paymentTerms" placeholder="e.g. Net 30" maxlength="200">
+                    <div class="help-text" id="invoiceNumberHelp">The next invoice will be numbered INV-0001.</div>
                 </div>
             </fieldset>
 
@@ -472,7 +487,11 @@
         function populateForm(settings) {
             document.getElementById('defaultHourlyRate').value =
                 (settings.defaultHourlyRate === null || settings.defaultHourlyRate === undefined) ? '' : settings.defaultHourlyRate;
-            document.getElementById('invoicePrefix').value = settings.invoicePrefix || 'INV';
+            document.getElementById('invoicePrefix').value = settings.invoicePrefix === undefined ? 'INV' : settings.invoicePrefix;
+            document.getElementById('nextInvoiceNumber').value = settings.nextInvoiceNumber || 1;
+            document.getElementById('dueDays').value = settings.dueDays === undefined ? 30 : settings.dueDays;
+            document.getElementById('paymentTerms').value = settings.paymentTerms || '';
+            document.getElementById('invoiceNumberHelp').textContent = 'The next invoice will be numbered ' + (settings.nextInvoiceLabel || 'INV-0001') + '.';
             document.getElementById('companyName').value = settings.companyName || '';
             document.getElementById('companyEmail').value = settings.companyEmail || '';
             document.getElementById('companyAddress').value = settings.companyAddress || '';
@@ -574,7 +593,8 @@
                 .withSuccessHandler(function(result) {
                     btn.disabled = false;
                     if (result && result.success) {
-                        showAlert(result.saved + ' rate row(s) written to the Rates sheet.', 'success');
+                        showAlert(result.saved + ' rate row(s) written to the Rates sheet.' +
+                            (result.kept ? ' ' + result.kept + ' row(s) that could not be read were kept below them, unchanged.' : ''), 'success');
                     } else {
                         showAlert((result && result.error) || 'Rates could not be saved.', 'error', result && result.rowErrors);
                     }
@@ -614,13 +634,15 @@
             var payload = {
                 defaultHourlyRate: rateField === '' ? null : parseFloat(rateField),
                 currencyCode: document.getElementById('currencyCode').value,
-                invoicePrefix: document.getElementById('invoicePrefix').value.trim() || 'INV',
+                invoicePrefix: document.getElementById('invoicePrefix').value.trim(),
+                nextInvoiceNumber: document.getElementById('nextInvoiceNumber').value.trim(),
+                dueDays: document.getElementById('dueDays').value.trim(),
+                paymentTerms: document.getElementById('paymentTerms').value.trim(),
                 companyName: document.getElementById('companyName').value.trim(),
                 companyEmail: document.getElementById('companyEmail').value.trim(),
                 companyAddress: document.getElementById('companyAddress').value.trim(),
                 calendarId: document.getElementById('calendarId').value || 'primary',
                 keywords: keywords,
-                invoiceTemplate: config && config.settings ? (config.settings.invoiceTemplate || '') : '',
                 tax: {
                     presetId: presetId,
                     enabled: presetId !== 'none',
@@ -642,6 +664,7 @@
                     btn.disabled = false;
                     if (result && result.success) {
                         config.settings = result.settings;
+                        document.getElementById('invoiceNumberHelp').textContent = 'The next invoice will be numbered ' + result.settings.nextInvoiceLabel + '.';
                         showAlert('Settings saved.', 'success');
                     } else {
                         showAlert('Nothing was saved: ' + ((result && result.error) || 'unknown error'), 'error');

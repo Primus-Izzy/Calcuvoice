@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcuvoice: Turn calendar events into billable hours and invoices in Google Sheets</title>
+<meta name="description" content="Import calendar events as time entries, round and price them by client or project, generate invoices as Google Docs and email them as PDFs, from your own sheet.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(328 65% 42%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">Calcuvoice</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/Calcuvoice">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>Calcuvoice</h1>
+    <p class="lead">Turn calendar events into billable hours and invoices in Google Sheets</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/Calcuvoice">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="Calcuvoice sidebar in a spreadsheet"></div>
+</div>
+<section><p>Calcuvoice turns your Google Calendar into a timesheet and invoices inside Google Sheets. Choose a date range, a calendar, a client and optional keywords: matching timed events become rows in a Timesheet sheet with date, start and end time and duration, in your spreadsheet&#39;s time zone. All-day events, events you declined and events already imported are skipped, so importing the same week twice never doubles your hours, and work that runs past midnight is counted correctly.</p><p>Review your time in the sidebar: add entries by hand, edit them, mark meetings non-billable, filter by date, project or client, and see raw hours, billed hours, the billable value and what is not invoiced yet. Bill the exact duration or round to 6, 15 or 30 minutes with a minimum increment. Set hourly rates per client or project (optionally dated) on a Rates sheet, with a default rate and a rate override on any row. Nothing is billed at a guessed rate: an entry no rule prices is named and left off the invoice.</p><p>Pick your currency from more than 40 and set the tax that applies to you: none by default, presets such as Nigerian VAT at 7.5%, or your own label and rate, on the whole invoice or on each line. Amounts are calculated from the exact minutes and rounded to the cent.</p><p>When you are ready to bill, preview the uninvoiced billable time for a client, a date range or a project, with subtotal, tax, total and the rates used. Generate the invoice as a Google Doc with a PDF in your Drive. Each invoice gets the next number, is recorded in an Invoices sheet, and its entries are marked as invoiced so they cannot be billed twice.</p><p>Email the invoice as a PDF from your own Google account with a message you can edit. Track invoices as sent or paid and see which ones are overdue. A Projects view shows hours and amounts per project.</p><p>Your data stays in your Google account: the timesheet, rates and invoice log live in your spreadsheet, invoices are Google Docs and PDFs in your Drive, and Calcuvoice calls no outside services.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">Import timed Google Calendar events by date range, calendar, client and keywords</div><div class="card">Skips all-day, declined and already imported events; handles work past midnight</div><div class="card">Timesheet sheet with add, edit, delete and billable / non-billable entries</div><div class="card">Time rounding to 6, 15 or 30 minutes with a minimum billable increment</div><div class="card">Hourly rates per client or project (optionally dated), a default rate and row overrides</div><div class="card">More than 40 currencies and configurable tax with presets (display only, nothing is converted)</div><div class="card">Invoice preview with subtotal, tax, total and the rates used</div><div class="card">Invoices generated as Google Docs with a PDF, automatic numbering and an Invoices log</div><div class="card">Invoiced entries are marked so the same time is never billed twice</div><div class="card">Email invoices as PDF attachments from your own account (no access to your mail)</div><div class="card">Track sent, paid and overdue invoices</div><div class="card">Project totals for any date range</div><div class="card">Set Up Sheets never erases existing data</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Open a spreadsheet and choose Extensions &gt; Calcuvoice &gt; Set Up Sheets.</li><li>Choose Extensions &gt; Calcuvoice &gt; Settings to enter your business details, currency, tax, rounding, hourly rates and invoice numbering.</li><li>Open Extensions &gt; Calcuvoice &gt; Open Time Tracker, pick the dates, calendar, client and keywords on the Import tab and click Import events.</li><li>On the Time tab review the entries, add time by hand and mark entries billable or not.</li><li>Choose Extensions &gt; Calcuvoice &gt; Generate Invoice, enter the client&#39;s name, click Preview invoice and then Generate invoice.</li><li>Check the recipient and message in the Email invoice box and click Send email; later mark the invoice paid in Recent invoices.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>Calcuvoice is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/Calcuvoice#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why Calcuvoice needs it</th></tr></thead><tbody>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Reads and writes the Timesheet, Rates and Invoices sheets of the spreadsheet where the add-on is used. No other spreadsheet is accessed.</td></tr>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the Calcuvoice menu, sidebar, Settings dialog and messages inside Google Sheets.</td></tr>
+<tr><td>See, edit, share, and permanently delete all the calendars you can access<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>calendar</code></td><td>Reads the events of the calendar the user chooses, for the dates the user chooses, when the user clicks Import, and lists the user&#39;s calendars for the calendar picker. Calcuvoice never creates, changes or deletes calendar events.</td></tr>
+<tr><td>See, edit, create, and delete your Google Docs documents<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>documents</code></td><td>Creates each invoice as a Google Doc in the user&#39;s Drive.</td></tr>
+<tr><td>See, edit, create, and delete only the specific Google Drive files the add-on uses<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>drive.<wbr>file</code></td><td>Saves the invoice PDF next to the invoice document, reads it back to attach it to an email, and moves an unfinished invoice document to the bin if creating it fails. Only files Calcuvoice created itself are touched.</td></tr>
+<tr><td>Send email as you<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>send_mail</code></td><td>Sends an invoice email with the PDF attached, from the user&#39;s account, to the address the user enters, only when the user clicks Send. It cannot read mail.</td></tr>
+<tr><td>See your primary Google Account email address<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>userinfo.<wbr>email</code></td><td>Suggests the user&#39;s own email address as the business email shown on invoices until the user sets one in Settings.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/Calcuvoice/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+Calcuvoice is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/Calcuvoice/issues">Support</a>
+</div></footer>
+</body>
+</html>

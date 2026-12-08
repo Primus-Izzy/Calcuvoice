@@ -1,0 +1,206 @@
+{
+  "name": "Calcuvoice",
+  "tagline": "Turn calendar events into billable hours and invoices in Google Sheets",
+  "shortDescription": "Import calendar events as time entries, round and price them by client or project, generate invoices as Google Docs and email them as PDFs, from your own sheet.",
+  "description": "Calcuvoice turns your Google Calendar into a timesheet and invoices inside Google Sheets. Choose a date range, a calendar, a client and optional keywords: matching timed events become rows in a Timesheet sheet with date, start and end time and duration, in your spreadsheet's time zone. All-day events, events you declined and events already imported are skipped, so importing the same week twice never doubles your hours, and work that runs past midnight is counted correctly.\n\nReview your time in the sidebar: add entries by hand, edit them, mark meetings non-billable, filter by date, project or client, and see raw hours, billed hours, the billable value and what is not invoiced yet. Bill the exact duration or round to 6, 15 or 30 minutes with a minimum increment. Set hourly rates per client or project (optionally dated) on a Rates sheet, with a default rate and a rate override on any row. Nothing is billed at a guessed rate: an entry no rule prices is named and left off the invoice.\n\nPick your currency from more than 40 and set the tax that applies to you: none by default, presets such as Nigerian VAT at 7.5%, or your own label and rate, on the whole invoice or on each line. Amounts are calculated from the exact minutes and rounded to the cent.\n\nWhen you are ready to bill, preview the uninvoiced billable time for a client, a date range or a project, with subtotal, tax, total and the rates used. Generate the invoice as a Google Doc with a PDF in your Drive. Each invoice gets the next number, is recorded in an Invoices sheet, and its entries are marked as invoiced so they cannot be billed twice.\n\nEmail the invoice as a PDF from your own Google account with a message you can edit. Track invoices as sent or paid and see which ones are overdue. A Projects view shows hours and amounts per project.\n\nYour data stays in your Google account: the timesheet, rates and invoice log live in your spreadsheet, invoices are Google Docs and PDFs in your Drive, and Calcuvoice calls no outside services.",
+  "category": "Accounting & finance",
+  "features": [
+    "Import timed Google Calendar events by date range, calendar, client and keywords",
+    "Skips all-day, declined and already imported events; handles work past midnight",
+    "Timesheet sheet with add, edit, delete and billable / non-billable entries",
+    "Time rounding to 6, 15 or 30 minutes with a minimum billable increment",
+    "Hourly rates per client or project (optionally dated), a default rate and row overrides",
+    "More than 40 currencies and configurable tax with presets (display only, nothing is converted)",
+    "Invoice preview with subtotal, tax, total and the rates used",
+    "Invoices generated as Google Docs with a PDF, automatic numbering and an Invoices log",
+    "Invoiced entries are marked so the same time is never billed twice",
+    "Email invoices as PDF attachments from your own account (no access to your mail)",
+    "Track sent, paid and overdue invoices",
+    "Project totals for any date range",
+    "Set Up Sheets never erases existing data"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > Calcuvoice > Set Up Sheets.",
+    "Choose Extensions > Calcuvoice > Settings to enter your business details, currency, tax, rounding, hourly rates and invoice numbering.",
+    "Open Extensions > Calcuvoice > Open Time Tracker, pick the dates, calendar, client and keywords on the Import tab and click Import events.",
+    "On the Time tab review the entries, add time by hand and mark entries billable or not.",
+    "Choose Extensions > Calcuvoice > Generate Invoice, enter the client's name, click Preview invoice and then Generate invoice.",
+    "Check the recipient and message in the Email invoice box and click Send email; later mark the invoice paid in Recent invoices."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and writes the Timesheet, Rates and Invoices sheets of the spreadsheet where the add-on is used. No other spreadsheet is accessed."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the Calcuvoice menu, sidebar, Settings dialog and messages inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/calendar",
+      "why": "Reads the events of the calendar the user chooses, for the dates the user chooses, when the user clicks Import, and lists the user's calendars for the calendar picker. Calcuvoice never creates, changes or deletes calendar events."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/documents",
+      "why": "Creates each invoice as a Google Doc in the user's Drive."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/drive.file",
+      "why": "Saves the invoice PDF next to the invoice document, reads it back to attach it to an email, and moves an unfinished invoice document to the bin if creating it fails. Only files Calcuvoice created itself are touched."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Sends an invoice email with the PDF attached, from the user's account, to the address the user enters, only when the user clicks Send. It cannot read mail."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Suggests the user's own email address as the business email shown on invoices until the user sets one in Settings."
+    }
+  ],
+  "dataUse": [
+    "Calcuvoice reads and writes only the spreadsheet in which it is used: the Timesheet sheet (time entries), the Rates sheet (billing rates) and the Invoices sheet (invoice log).",
+    "Calendar events are read only when the user clicks Import, only for the chosen calendar and dates. The event title, start and end time and event ID are written to the Timesheet sheet; the event description is only read to match the user's keywords.",
+    "Invoices are created as Google Docs, with a PDF, in the user's Drive. The files are read again only to attach the PDF when the user emails the invoice.",
+    "Invoice emails are sent from the user's account through Google's Apps Script mail service, only to the recipients the user enters.",
+    "Settings (business details, currency, tax, rounding, invoice numbering, default calendar and keywords) are stored in the spreadsheet's document properties.",
+    "No data leaves Google: the add-on calls no external services, reads no exchange rates, loads no third-party scripts, fonts or trackers, and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "time tracking",
+    "timesheet",
+    "invoice",
+    "invoicing",
+    "billable hours",
+    "Google Calendar",
+    "freelancer",
+    "consultant",
+    "hourly rate",
+    "PDF invoice",
+    "client billing",
+    "project hours",
+    "rates",
+    "time rounding",
+    "VAT",
+    "invoice PDF"
+  ],
+  "screenshot": {
+    "open": "showSidebar",
+    "sheet": "Timesheet",
+    "setup": [
+      {
+        "fn": "setupCalcuvoiceSheets",
+        "args": []
+      },
+      {
+        "fn": "saveSettings",
+        "args": [
+          {
+            "companyName": "Example Studio",
+            "companyEmail": "billing@example.com",
+            "currencyCode": "USD",
+            "defaultHourlyRate": 75,
+            "paymentTerms": "Net 30",
+            "rounding": {
+              "roundToMinutes": 15,
+              "minimumMinutes": 0
+            }
+          }
+        ]
+      },
+      {
+        "fn": "saveBillingRates",
+        "args": [
+          [
+            {
+              "scope": "Client",
+              "name": "Example Client A",
+              "rate": 90,
+              "currencyCode": "USD"
+            },
+            {
+              "scope": "Client",
+              "name": "Example Client B",
+              "rate": 80,
+              "currencyCode": "USD"
+            }
+          ]
+        ]
+      },
+      {
+        "fn": "addTimesheetEntry",
+        "args": [
+          {
+            "date": "2026-11-23",
+            "startTime": "09:00",
+            "endTime": "10:30",
+            "client": "Example Client A",
+            "project": "Website",
+            "description": "Design review (example)"
+          }
+        ]
+      },
+      {
+        "fn": "addTimesheetEntry",
+        "args": [
+          {
+            "date": "2026-11-24",
+            "startTime": "13:00",
+            "endTime": "16:10",
+            "client": "Example Client A",
+            "project": "Website",
+            "description": "Prototype build (example)"
+          }
+        ]
+      },
+      {
+        "fn": "addTimesheetEntry",
+        "args": [
+          {
+            "date": "2026-11-25",
+            "startTime": "22:00",
+            "endTime": "00:45",
+            "client": "Example Client B",
+            "project": "Migration",
+            "description": "Server migration (example)"
+          }
+        ]
+      },
+      {
+        "fn": "addTimesheetEntry",
+        "args": [
+          {
+            "date": "2026-11-26",
+            "hours": "0.5",
+            "client": "Example Client A",
+            "project": "Website",
+            "description": "Internal planning (example)",
+            "billable": false
+          }
+        ]
+      },
+      {
+        "fn": "addTimesheetEntry",
+        "args": [
+          {
+            "date": "2026-11-20",
+            "hours": "2",
+            "client": "Example Client B",
+            "project": "Migration",
+            "description": "Kick-off workshop (example)"
+          }
+        ]
+      },
+      {
+        "fn": "generateInvoice",
+        "args": [
+          {
+            "clientName": "Example Client B",
+            "clientFilter": "Example Client B",
+            "endDate": "2026-11-21"
+          }
+        ]
+      }
+    ]
+  }
+}

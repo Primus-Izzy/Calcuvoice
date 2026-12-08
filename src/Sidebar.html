@@ -5,8 +5,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Calcuvoice - Time Tracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -15,125 +13,124 @@
         }
 
         body {
-            font-family: 'Google Sans', sans-serif;
-            font-size: 14px;
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            font-size: 13px;
             line-height: 1.5;
             color: #202124;
             background-color: #ffffff;
         }
 
         .container {
-            padding: 16px;
+            padding: 12px;
             max-width: 100%;
         }
 
         .header {
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
             border-bottom: 1px solid #e8eaed;
         }
 
         .header h1 {
-            font-size: 20px;
+            font-size: 17px;
             font-weight: 500;
             color: #1a73e8;
-            margin-bottom: 4px;
         }
 
         .header p {
-            font-size: 12px;
+            font-size: 11.5px;
             color: #5f6368;
+        }
+
+        .header .currency-note {
+            margin-top: 4px;
+            font-size: 11.5px;
+            color: #3c4043;
         }
 
         .tabs {
             display: flex;
             border-bottom: 1px solid #e8eaed;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
 
         .tab {
             flex: 1;
-            padding: 12px 8px;
+            padding: 9px 2px;
             text-align: center;
             cursor: pointer;
             border-bottom: 2px solid transparent;
-            transition: all 0.2s;
             font-weight: 500;
-            font-size: 12px;
+            font-size: 11.5px;
+            color: #5f6368;
         }
 
-        .tab:hover {
-            background-color: #f8f9fa;
-        }
+        .tab:hover { background-color: #f8f9fa; }
 
         .tab.active {
             color: #1a73e8;
             border-bottom-color: #1a73e8;
         }
 
-        .tab-content {
-            display: none;
-        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        .tab-content.active {
-            display: block;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
+        .form-group { margin-bottom: 12px; }
 
         .form-label {
             display: block;
             font-weight: 500;
-            margin-bottom: 6px;
-            font-size: 13px;
+            margin-bottom: 4px;
+            font-size: 12px;
             color: #3c4043;
         }
 
         .form-input, .form-select, .form-textarea {
             width: 100%;
-            padding: 8px 12px;
+            max-width: 100%;
+            padding: 7px 9px;
             border: 1px solid #dadce0;
             border-radius: 4px;
-            font-size: 13px;
-            transition: border-color 0.2s;
+            font-size: 12.5px;
+            font-family: inherit;
+            background: #fff;
+            color: #202124;
         }
 
         .form-input:focus, .form-select:focus, .form-textarea:focus {
             outline: none;
             border-color: #1a73e8;
-            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+            box-shadow: 0 0 0 1px #1a73e8;
         }
 
-        .form-row {
+        .date-range {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
             gap: 6px;
         }
 
-        .btn-primary {
-            background-color: #1a73e8;
-            color: white;
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            margin-top: 6px;
         }
 
-        .btn-primary:hover {
-            background-color: #1557b0;
+        .checkbox-row input { width: auto; }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
         }
+
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
 
         .btn-secondary {
             background-color: #f8f9fa;
@@ -141,559 +138,507 @@
             border: 1px solid #dadce0;
         }
 
-        .btn-secondary:hover {
-            background-color: #e8f0fe;
-        }
+        .btn-secondary:hover { background-color: #e8f0fe; }
 
-        .btn-success {
-            background-color: #34a853;
-            color: white;
-        }
+        .btn-success { background-color: #137333; color: white; }
+        .btn-success:hover { background-color: #0f5c28; }
 
-        .btn-success:hover {
-            background-color: #2d9643;
-        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .btn-warning {
-            background-color: #fbbc04;
-            color: #202124;
-        }
+        .btn-full { width: 100%; }
 
-        .btn-warning:hover {
-            background-color: #f9ab00;
-        }
+        .btn-small { padding: 5px 9px; font-size: 11.5px; }
 
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-full {
-            width: 100%;
-            justify-content: center;
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         .stat-card {
             background-color: #f8f9fa;
             border: 1px solid #e8eaed;
             border-radius: 8px;
-            padding: 12px;
+            padding: 9px 8px;
             text-align: center;
+            overflow-wrap: anywhere;
         }
 
         .stat-value {
-            font-size: 20px;
+            font-size: 15px;
             font-weight: 600;
             color: #1a73e8;
-            margin-bottom: 4px;
         }
 
         .stat-label {
             font-size: 11px;
             color: #5f6368;
             text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
 
-        .timesheet-entry {
-            background-color: #ffffff;
+        .panel {
             border: 1px solid #e8eaed;
             border-radius: 8px;
             padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .panel h3 {
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #3c4043;
+        }
+
+        .panel-tinted { background-color: #e8f0fe; border-color: #d2e3fc; }
+
+        .entry {
+            border: 1px solid #e8eaed;
+            border-radius: 8px;
+            padding: 9px 10px;
             margin-bottom: 8px;
         }
 
-        .entry-header {
+        .entry-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
+            gap: 8px;
+            align-items: baseline;
         }
 
         .entry-project {
             font-weight: 500;
             color: #3c4043;
+            overflow-wrap: anywhere;
         }
 
         .entry-amount {
             font-weight: 600;
-            color: #34a853;
+            color: #137333;
+            white-space: nowrap;
         }
 
-        .entry-details {
-            font-size: 12px;
+        .entry-meta {
+            font-size: 11.5px;
             color: #5f6368;
-            margin-bottom: 8px;
+            margin-top: 3px;
+            overflow-wrap: anywhere;
         }
 
-        .entry-actions {
-            display: flex;
-            gap: 4px;
-        }
-
-        .quick-action {
-            background-color: #1a73e8;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            padding: 6px 12px;
+        .entry-source {
             font-size: 11px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .quick-action:hover {
-            background-color: #1557b0;
-        }
-
-        .import-section {
-            background-color: #e8f0fe;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .invoice-preview {
-            background-color: #f8f9fa;
-            border: 1px solid #e8eaed;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .invoice-line {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 4px;
-            font-size: 13px;
-        }
-
-        .invoice-total {
-            font-weight: 600;
-            font-size: 16px;
-            border-top: 1px solid #dadce0;
-            padding-top: 8px;
-            margin-top: 8px;
-        }
-
-        .project-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .project-name {
-            font-weight: 500;
-            color: #3c4043;
-        }
-
-        .project-stats {
-            font-size: 12px;
             color: #5f6368;
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .entry-warn {
+            font-size: 11.5px;
+            color: #b3261e;
+            background: #fce8e6;
+            border-radius: 4px;
+            padding: 5px 7px;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .entry-actions { margin-top: 7px; }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            margin-bottom: 4px;
+        }
+
+        .summary-total {
+            font-weight: 600;
+            font-size: 14px;
+            border-top: 1px solid #dadce0;
+            padding-top: 7px;
+            margin-top: 7px;
         }
 
         .loading {
             text-align: center;
-            padding: 20px;
-            color: #5f6368;
-        }
-
-        .error {
-            background-color: #fce8e6;
-            color: #d93025;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-bottom: 12px;
-        }
-
-        .success {
-            background-color: #e6f4ea;
-            color: #137333;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-bottom: 12px;
-        }
-
-        .info {
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-bottom: 12px;
-        }
-
-        .keyword-tag {
-            display: inline-block;
-            background-color: #e8f0fe;
-            color: #1a73e8;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            margin: 2px;
-        }
-
-        .material-icons {
-            font-size: 18px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .date-range {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .invoice-section {
-            border: 1px solid #e8eaed;
-            border-radius: 8px;
             padding: 16px;
-            margin-bottom: 16px;
+            color: #5f6368;
+            font-size: 12px;
         }
 
-        .invoice-section h3 {
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 12px;
-            color: #3c4043;
+        .msg {
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .msg.error { background-color: #fce8e6; color: #b3261e; }
+        .msg.success { background-color: #e6f4ea; color: #137333; }
+        .msg.info { background-color: #e8f0fe; color: #174ea6; }
+
+        .msg ul { margin: 5px 0 0 15px; }
+
+        .note {
+            font-size: 11.5px;
+            color: #5f6368;
+            margin-top: 5px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #5f6368;
+            padding: 16px 8px;
+            font-size: 12px;
+        }
+
+        .hidden { display: none !important; }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #1a73e8;
+            font-size: 11.5px;
+            cursor: pointer;
+            padding: 0;
+            font-family: inherit;
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">schedule</i>Calcuvoice</h1>
-            <p>Time Tracking & Invoice Generation</p>
+            <h1>Calcuvoice</h1>
+            <p>Calendar time in, invoices out.</p>
+            <div class="currency-note" id="context-note">Loading your billing settings...</div>
+            <button type="button" class="link-btn" onclick="openSettings()">Open Settings</button>
         </div>
 
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('import')">Import</div>
-            <div class="tab" onclick="switchTab('timesheet')">Timesheet</div>
-            <div class="tab" onclick="switchTab('invoice')">Invoice</div>
-            <div class="tab" onclick="switchTab('projects')">Projects</div>
+            <div class="tab active" id="tab-import" onclick="switchTab('import', this)">Import</div>
+            <div class="tab" id="tab-timesheet" onclick="switchTab('timesheet', this)">Time</div>
+            <div class="tab" id="tab-invoice" onclick="switchTab('invoice', this)">Invoice</div>
+            <div class="tab" id="tab-projects" onclick="switchTab('projects', this)">Projects</div>
         </div>
+
+        <div id="status-message"></div>
 
         <!-- Import Tab -->
         <div id="import-tab" class="tab-content active">
-            <div class="import-section">
-                <h3 style="margin-bottom: 12px; color: #1a73e8;">
-                    <i class="material-icons" style="vertical-align: middle; margin-right: 6px;">event</i>
-                    Import Calendar Events
-                </h3>
-                
+            <div class="panel panel-tinted">
+                <h3>Import calendar events</h3>
+
                 <div class="form-group">
-                    <label class="form-label">Date Range:</label>
+                    <label class="form-label" for="import-start-date">Date range</label>
                     <div class="date-range">
-                        <input type="date" class="form-input" id="import-start-date">
-                        <input type="date" class="form-input" id="import-end-date">
+                        <input type="date" class="form-input" id="import-start-date" aria-label="Import start date">
+                        <input type="date" class="form-input" id="import-end-date" aria-label="Import end date">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Calendar:</label>
+                    <label class="form-label" for="import-calendar">Calendar</label>
                     <select class="form-select" id="import-calendar">
                         <option value="primary">Primary Calendar</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Filter Keywords (comma-separated):</label>
-                    <input type="text" class="form-input" id="import-keywords" 
-                           placeholder="e.g., Project A, Client Meeting, Development">
+                    <label class="form-label" for="import-client">Client for these entries</label>
+                    <input type="text" class="form-input" id="import-client" placeholder="Optional — used to find a client rate">
                 </div>
 
                 <div class="form-group">
-                    <button class="btn btn-primary btn-full" onclick="importEvents()" id="import-btn">
-                        <i class="material-icons">download</i>
-                        Import Calendar Events
-                    </button>
+                    <label class="form-label" for="import-keywords">Filter keywords</label>
+                    <input type="text" class="form-input" id="import-keywords" placeholder="Comma-separated, e.g. client, billable">
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="importEvents()" id="import-btn">Import events</button>
+
+                <div class="row-2" style="margin-top: 8px;">
+                    <button class="btn btn-secondary btn-small" onclick="importLastWeek()">Last 7 days</button>
+                    <button class="btn btn-secondary btn-small" onclick="importThisMonth()">This month</button>
                 </div>
             </div>
 
-            <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="color: #3c4043; font-size: 14px;">Quick Actions</h3>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-                    <button class="quick-action" onclick="importLastWeek()">
-                        <i class="material-icons" style="font-size: 14px;">date_range</i>
-                        Last 7 Days
-                    </button>
-                    <button class="quick-action" onclick="importThisMonth()">
-                        <i class="material-icons" style="font-size: 14px;">calendar_month</i>
-                        This Month
-                    </button>
-                </div>
-            </div>
-
-            <div id="import-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Importing calendar events...
-            </div>
+            <div id="import-loading" class="loading hidden">Importing calendar events...</div>
 
             <div id="import-stats" class="hidden">
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-value" id="events-imported">0</div>
-                        <div class="stat-label">Events Imported</div>
+                        <div class="stat-label">Events</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value" id="hours-imported">0.0</div>
-                        <div class="stat-label">Hours Imported</div>
+                        <div class="stat-value" id="hours-imported">0.00</div>
+                        <div class="stat-label">Raw hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="billed-imported">0.00</div>
+                        <div class="stat-label">Billed hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="import-diff">0.00</div>
+                        <div class="stat-label">Added by rounding</div>
                     </div>
                 </div>
+                <div class="note" id="import-rounding-note"></div>
             </div>
         </div>
 
         <!-- Timesheet Tab -->
         <div id="timesheet-tab" class="tab-content">
-            <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="color: #3c4043; font-size: 14px;">Current Timesheet</h3>
-                    <button class="btn btn-secondary" onclick="refreshTimesheet()">
-                        <i class="material-icons">refresh</i>
-                        Refresh
-                    </button>
-                </div>
-            </div>
-
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-value" id="total-hours">0.0</div>
-                    <div class="stat-label">Total Hours</div>
+                    <div class="stat-value" id="raw-hours">—</div>
+                    <div class="stat-label">Raw hours</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value" id="total-amount">$0</div>
-                    <div class="stat-label">Total Amount</div>
+                    <div class="stat-value" id="billed-hours">—</div>
+                    <div class="stat-label">Billed hours</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value" id="billable-hours">0.0</div>
-                    <div class="stat-label">Billable Hours</div>
+                    <div class="stat-value" id="billable-amount">—</div>
+                    <div class="stat-label">Billable value</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value" id="uninvoiced-amount">$0</div>
+                    <div class="stat-value" id="uninvoiced-amount">—</div>
                     <div class="stat-label">Uninvoiced</div>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">Filter Options:</label>
+            <div class="note" id="timesheet-rounding-note"></div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="form-label" for="timesheet-start-date">Filters</label>
                 <div class="date-range">
-                    <input type="date" class="form-input" id="timesheet-start-date" onchange="filterTimesheet()">
-                    <input type="date" class="form-input" id="timesheet-end-date" onchange="filterTimesheet()">
+                    <input type="date" class="form-input" id="timesheet-start-date" onchange="filterTimesheet()" aria-label="Timesheet start date">
+                    <input type="date" class="form-input" id="timesheet-end-date" onchange="filterTimesheet()" aria-label="Timesheet end date">
                 </div>
-                <div style="margin-top: 8px;">
-                    <input type="text" class="form-input" id="project-filter" placeholder="Filter by project..." onchange="filterTimesheet()">
+                <div style="margin-top: 6px;">
+                    <input type="text" class="form-input" id="project-filter" placeholder="Filter by project" onchange="filterTimesheet()" aria-label="Filter by project">
                 </div>
-                <div style="margin-top: 8px; display: flex; gap: 8px;">
-                    <label style="display: flex; align-items: center; gap: 4px;">
-                        <input type="checkbox" id="billable-only" onchange="filterTimesheet()">
-                        Billable Only
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 4px;">
-                        <input type="checkbox" id="uninvoiced-only" onchange="filterTimesheet()">
-                        Uninvoiced Only
-                    </label>
+                <div style="margin-top: 6px;">
+                    <input type="text" class="form-input" id="client-filter" placeholder="Filter by client" onchange="filterTimesheet()" aria-label="Filter by client">
                 </div>
+                <label class="checkbox-row" for="billable-only">
+                    <input type="checkbox" id="billable-only" onchange="filterTimesheet()">
+                    Billable only
+                </label>
+                <label class="checkbox-row" for="uninvoiced-only">
+                    <input type="checkbox" id="uninvoiced-only" onchange="filterTimesheet()">
+                    Uninvoiced only
+                </label>
             </div>
 
-            <div id="timesheet-entries"></div>
+            <button class="btn btn-secondary btn-full btn-small" onclick="refreshTimesheet()">Refresh</button>
 
-            <div id="timesheet-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Loading timesheet data...
-            </div>
+            <div id="timesheet-warnings" style="margin-top: 10px;"></div>
+            <div id="timesheet-entries" style="margin-top: 10px;"></div>
+            <div id="timesheet-loading" class="loading hidden">Loading timesheet...</div>
         </div>
 
         <!-- Invoice Tab -->
         <div id="invoice-tab" class="tab-content">
-            <div class="invoice-section">
-                <h3>Invoice Details</h3>
-                
+            <div class="panel">
+                <h3>Bill to</h3>
+
                 <div class="form-group">
-                    <label class="form-label">Client Name:</label>
-                    <input type="text" class="form-input" id="client-name" placeholder="Enter client name">
+                    <label class="form-label" for="client-name">Client name</label>
+                    <input type="text" class="form-input" id="client-name" placeholder="Client name">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Client Email:</label>
+                    <label class="form-label" for="client-email">Client email</label>
                     <input type="email" class="form-input" id="client-email" placeholder="client@example.com">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Client Address (Optional):</label>
-                    <textarea class="form-textarea" id="client-address" placeholder="Enter client address"></textarea>
+                    <label class="form-label" for="client-address">Client address</label>
+                    <textarea class="form-textarea" id="client-address" rows="2" placeholder="Optional"></textarea>
                 </div>
             </div>
 
-            <div class="invoice-section">
-                <h3>Invoice Settings</h3>
-                
-                <div class="form-row">
-                    <div>
-                        <label class="form-label">Due Date:</label>
-                        <input type="date" class="form-input" id="due-date">
-                    </div>
-                    <div>
-                        <label class="form-label">Project Filter:</label>
-                        <input type="text" class="form-input" id="invoice-project-filter" placeholder="Optional">
-                    </div>
-                </div>
+            <div class="panel">
+                <h3>What to include</h3>
 
-                <div class="form-row">
-                    <div>
-                        <label class="form-label">Date Range Start:</label>
-                        <input type="date" class="form-input" id="invoice-start-date">
-                    </div>
-                    <div>
-                        <label class="form-label">Date Range End:</label>
-                        <input type="date" class="form-input" id="invoice-end-date">
+                <div class="form-group">
+                    <label class="form-label" for="invoice-start-date">Date range</label>
+                    <div class="date-range">
+                        <input type="date" class="form-input" id="invoice-start-date" aria-label="Invoice range start">
+                        <input type="date" class="form-input" id="invoice-end-date" aria-label="Invoice range end">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label style="display: flex; align-items: center; gap: 8px;">
-                        <input type="checkbox" id="uninvoiced-entries-only" checked>
-                        Include only uninvoiced entries
-                    </label>
-                </div>
-            </div>
-
-            <div class="invoice-section">
-                <h3>Additional Information</h3>
-                
-                <div class="form-group">
-                    <label class="form-label">Payment Terms:</label>
-                    <input type="text" class="form-input" id="payment-terms" placeholder="e.g., Net 30, Due on receipt">
+                    <label class="form-label" for="invoice-project-filter">Only this project</label>
+                    <input type="text" class="form-input" id="invoice-project-filter" placeholder="Optional">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Notes:</label>
-                    <textarea class="form-textarea" id="invoice-notes" placeholder="Additional notes or payment instructions"></textarea>
+                    <label class="form-label" for="invoice-client-filter">Only this client column value</label>
+                    <input type="text" class="form-input" id="invoice-client-filter" placeholder="Optional">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="due-date">Due date</label>
+                    <input type="date" class="form-input" id="due-date">
+                </div>
+
+                <label class="checkbox-row" for="uninvoiced-entries-only">
+                    <input type="checkbox" id="uninvoiced-entries-only" checked>
+                    Uninvoiced entries only
+                </label>
+            </div>
+
+            <div class="panel">
+                <h3>Extra text</h3>
+
+                <div class="form-group">
+                    <label class="form-label" for="payment-terms">Payment terms</label>
+                    <input type="text" class="form-input" id="payment-terms" placeholder="e.g. Net 30">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="invoice-notes">Notes</label>
+                    <textarea class="form-textarea" id="invoice-notes" rows="2" placeholder="Payment instructions"></textarea>
                 </div>
             </div>
 
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="previewInvoice()" id="preview-btn">
-                    <i class="material-icons">preview</i>
-                    Preview Invoice
-                </button>
-            </div>
+            <button class="btn btn-primary btn-full" onclick="previewInvoice()" id="preview-btn">Preview invoice</button>
 
-            <div id="invoice-preview" class="invoice-preview hidden">
-                <h3 style="margin-bottom: 12px;">Invoice Preview</h3>
+            <div id="invoice-preview" class="panel hidden" style="margin-top: 12px;">
+                <h3>Preview</h3>
                 <div id="preview-content"></div>
-                
-                <div style="margin-top: 16px; display: flex; gap: 8px;">
-                    <button class="btn btn-success" onclick="generateInvoice()" id="generate-btn" style="flex: 1;">
-                        <i class="material-icons">description</i>
-                        Generate Invoice
-                    </button>
-                    <button class="btn btn-warning" onclick="emailInvoice()" id="email-btn" style="flex: 1;">
-                        <i class="material-icons">email</i>
-                        Email Invoice
-                    </button>
+                <div style="margin-top: 12px;">
+                    <button class="btn btn-success btn-full" onclick="generateInvoiceNow()" id="generate-btn">Generate invoice</button>
                 </div>
+                <div style="margin-top: 8px;">
+                    <button class="btn btn-secondary btn-full" onclick="emailInvoiceNow()" id="email-btn" disabled>Email invoice</button>
+                </div>
+                <div class="note" id="email-note">Generate the invoice first — the PDF has to exist before it can be sent.</div>
             </div>
 
-            <div id="invoice-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Processing invoice...
-            </div>
+            <div id="invoice-loading" class="loading hidden">Working on the invoice...</div>
         </div>
 
         <!-- Projects Tab -->
         <div id="projects-tab" class="tab-content">
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="color: #3c4043; font-size: 14px;">Project Analytics</h3>
-                    <button class="btn btn-secondary" onclick="refreshProjects()">
-                        <i class="material-icons">refresh</i>
-                        Refresh
-                    </button>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Date Range:</label>
+                <label class="form-label" for="projects-start-date">Date range</label>
                 <div class="date-range">
-                    <input type="date" class="form-input" id="projects-start-date" onchange="refreshProjects()">
-                    <input type="date" class="form-input" id="projects-end-date" onchange="refreshProjects()">
+                    <input type="date" class="form-input" id="projects-start-date" onchange="refreshProjects()" aria-label="Projects range start">
+                    <input type="date" class="form-input" id="projects-end-date" onchange="refreshProjects()" aria-label="Projects range end">
                 </div>
             </div>
 
-            <div id="projects-list"></div>
+            <button class="btn btn-secondary btn-full btn-small" onclick="refreshProjects()">Refresh</button>
 
-            <div id="projects-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Loading project analytics...
-            </div>
+            <div id="projects-list" style="margin-top: 10px;"></div>
+            <div id="projects-loading" class="loading hidden">Loading project analytics...</div>
         </div>
-
-        <div id="status-message"></div>
     </div>
 
     <script>
-        let currentInvoiceData = null;
-        let currentSettings = {};
+        var currentSettings = null;
+        var currentPreview = null;
+        var generatedInvoice = null;
 
-        // Tab Management
-        function switchTab(tabName) {
-            // Remove active class from all tabs and content
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            // Add active class to selected tab and content
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
-            
-            // Load data for specific tabs
-            if (tabName === 'timesheet') {
-                refreshTimesheet();
-            } else if (tabName === 'projects') {
-                refreshProjects();
-            }
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        function safeUrl(url) {
+            var s = String(url == null ? '' : url);
+            return (s.indexOf('http://') === 0 || s.indexOf('https://') === 0) ? s : '#';
         }
 
-        // Import Functions
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function hours(value) {
+            return (value === null || value === undefined || isNaN(Number(value))) ? '—' : Number(value).toFixed(2);
+        }
+
+        function hoursPair(entry) {
+            if (entry.rawHours === null || entry.billedHours === null) return '—';
+            if (Math.abs(entry.rawHours - entry.billedHours) < 0.0001) return hours(entry.billedHours) + ' h';
+            return hours(entry.rawHours) + ' h raw → ' + hours(entry.billedHours) + ' h billed';
+        }
+
+        function showMessage(message, type, details) {
+            var statusDiv = document.getElementById('status-message');
+            var extra = '';
+            if (details && details.length) {
+                extra = '<ul>' + details.map(function(d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('') + '</ul>';
+            }
+            statusDiv.innerHTML = '<div class="msg ' + escapeHtml(type) + '">' + escapeHtml(message) + extra + '</div>';
+        }
+
+        function clearMessage() {
+            document.getElementById('status-message').innerHTML = '';
+        }
+
+        function onError(error) {
+            showMessage('An error occurred: ' + (error && error.message ? error.message : error), 'error');
+            var loaders = document.querySelectorAll('.loading');
+            for (var i = 0; i < loaders.length; i++) loaders[i].classList.add('hidden');
+            var buttons = document.querySelectorAll('.btn');
+            for (var j = 0; j < buttons.length; j++) buttons[j].disabled = false;
+            document.getElementById('email-btn').disabled = !generatedInvoice;
+        }
+
+        function switchTab(tabName, element) {
+            var tabs = document.querySelectorAll('.tab');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            var panels = document.querySelectorAll('.tab-content');
+            for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
+
+            if (element) element.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            if (tabName === 'timesheet') refreshTimesheet();
+            if (tabName === 'projects') refreshProjects();
+        }
+
+        function openSettings() {
+            google.script.run.withFailureHandler(onError).showSettings();
+        }
+
+        /* ---------------- Import ---------------- */
+
         function importEvents() {
-            const startDate = document.getElementById('import-start-date').value;
-            const endDate = document.getElementById('import-end-date').value;
-            const calendarId = document.getElementById('import-calendar').value;
-            const keywordsText = document.getElementById('import-keywords').value;
-            
+            var startDate = document.getElementById('import-start-date').value;
+            var endDate = document.getElementById('import-end-date').value;
+
             if (!startDate || !endDate) {
-                showMessage('Please select start and end dates.', 'error');
+                showMessage('Choose a start and end date first.', 'error');
                 return;
             }
-            
-            const keywords = keywordsText ? keywordsText.split(',').map(k => k.trim()).filter(k => k) : [];
-            
-            const config = {
+
+            var keywordsText = document.getElementById('import-keywords').value;
+            var config = {
                 startDate: startDate,
                 endDate: endDate,
-                calendarId: calendarId,
-                keywords: keywords
+                calendarId: document.getElementById('import-calendar').value,
+                client: document.getElementById('import-client').value,
+                keywords: keywordsText ? keywordsText.split(',').map(function(k) { return k.trim(); }).filter(function(k) { return k; }) : []
             };
-            
+
+            clearMessage();
             document.getElementById('import-loading').classList.remove('hidden');
             document.getElementById('import-btn').disabled = true;
-            
+
             google.script.run
                 .withSuccessHandler(onImportComplete)
                 .withFailureHandler(onError)
@@ -703,365 +648,392 @@
         function onImportComplete(result) {
             document.getElementById('import-loading').classList.add('hidden');
             document.getElementById('import-btn').disabled = false;
-            
-            if (result.success) {
-                document.getElementById('events-imported').textContent = result.eventsImported;
-                document.getElementById('hours-imported').textContent = result.totalHours.toFixed(1);
-                document.getElementById('import-stats').classList.remove('hidden');
-                
-                showMessage(`Successfully imported ${result.eventsImported} events (${result.totalHours.toFixed(1)} hours).`, 'success');
+
+            if (!result || !result.success) {
+                showMessage('Import failed: ' + ((result && result.error) || 'unknown error'), 'error');
+                return;
+            }
+
+            var added = (result.billedHours || 0) - (result.rawHours || 0);
+            document.getElementById('events-imported').textContent = result.eventsImported;
+            document.getElementById('hours-imported').textContent = hours(result.rawHours);
+            document.getElementById('billed-imported').textContent = hours(result.billedHours);
+            document.getElementById('import-diff').textContent = (added > 0 ? '+' : '') + hours(added);
+            document.getElementById('import-rounding-note').textContent = 'Rounding rule: ' + (result.roundingDescription || '');
+            document.getElementById('import-stats').classList.remove('hidden');
+
+            if (result.eventsImported === 0) {
+                showMessage('No calendar events matched those dates and keywords. Nothing was added.', 'info');
             } else {
-                showMessage('Import failed: ' + result.error, 'error');
+                showMessage('Imported ' + result.eventsImported + ' event(s).', 'success');
             }
         }
 
         function importLastWeek() {
-            const endDate = new Date();
-            const startDate = new Date(endDate);
-            startDate.setDate(startDate.getDate() - 7);
-            
+            var endDate = new Date();
+            var startDate = new Date(endDate.getTime() - 7 * 24 * 60 * 60 * 1000);
             document.getElementById('import-start-date').value = formatDate(startDate);
             document.getElementById('import-end-date').value = formatDate(endDate);
             importEvents();
         }
 
         function importThisMonth() {
-            const now = new Date();
-            const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-            const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-            
-            document.getElementById('import-start-date').value = formatDate(startDate);
-            document.getElementById('import-end-date').value = formatDate(endDate);
+            var now = new Date();
+            document.getElementById('import-start-date').value = formatDate(new Date(now.getFullYear(), now.getMonth(), 1));
+            document.getElementById('import-end-date').value = formatDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
             importEvents();
         }
 
-        // Timesheet Functions
-        function refreshTimesheet() {
-            const filters = getTimesheetFilters();
-            
-            document.getElementById('timesheet-loading').classList.remove('hidden');
-            
-            google.script.run
-                .withSuccessHandler(onTimesheetLoaded)
-                .withFailureHandler(onError)
-                .getTimesheetData(filters);
-        }
+        /* ---------------- Timesheet ---------------- */
 
         function getTimesheetFilters() {
             return {
                 startDate: document.getElementById('timesheet-start-date').value || null,
                 endDate: document.getElementById('timesheet-end-date').value || null,
                 project: document.getElementById('project-filter').value || null,
+                client: document.getElementById('client-filter').value || null,
                 billableOnly: document.getElementById('billable-only').checked,
                 uninvoicedOnly: document.getElementById('uninvoiced-only').checked
             };
         }
 
-        function filterTimesheet() {
-            refreshTimesheet();
+        function filterTimesheet() { refreshTimesheet(); }
+
+        function refreshTimesheet() {
+            document.getElementById('timesheet-loading').classList.remove('hidden');
+            google.script.run
+                .withSuccessHandler(onTimesheetLoaded)
+                .withFailureHandler(onError)
+                .getTimesheetData(getTimesheetFilters());
         }
 
         function onTimesheetLoaded(result) {
             document.getElementById('timesheet-loading').classList.add('hidden');
-            
-            if (result.error) {
-                showMessage('Error loading timesheet: ' + result.error, 'error');
+
+            if (!result || !result.success) {
+                showMessage('Could not read the timesheet: ' + ((result && result.error) || 'unknown error'), 'error');
                 return;
             }
-            
-            // Update stats
-            document.getElementById('total-hours').textContent = (result.summary.totalHours || 0).toFixed(1);
-            document.getElementById('total-amount').textContent = '$' + (result.summary.totalAmount || 0).toFixed(2);
-            document.getElementById('billable-hours').textContent = (result.summary.billableHours || 0).toFixed(1);
-            document.getElementById('uninvoiced-amount').textContent = '$' + (result.summary.billableAmount || 0).toFixed(2);
-            
-            // Render entries
-            const entriesContainer = document.getElementById('timesheet-entries');
-            if (result.data.length === 0) {
-                entriesContainer.innerHTML = '<p style="text-align: center; color: #5f6368; padding: 20px;">No timesheet entries found.</p>';
+
+            var summary = result.summary || {};
+            document.getElementById('raw-hours').textContent = hours(summary.totalRawHours);
+            document.getElementById('billed-hours').textContent = hours(summary.totalBilledHours);
+            document.getElementById('billable-amount').textContent = summary.billableAmountDisplay || '—';
+            document.getElementById('uninvoiced-amount').textContent = summary.uninvoicedAmountDisplay || '—';
+            document.getElementById('timesheet-rounding-note').textContent = 'Rounding rule: ' + (result.roundingDescription || '');
+
+            var warnings = [];
+            if (result.ratesAvailable === false && result.ratesError) {
+                warnings.push('<div class="msg info">' + escapeHtml(result.ratesError) + '</div>');
+            }
+            if (result.rateProblems && result.rateProblems.length) {
+                warnings.push('<div class="msg error">' +
+                    escapeHtml(result.rateProblems.length + ' Rates row(s) could not be read:') +
+                    '<ul>' + result.rateProblems.map(function(p) {
+                        return '<li>' + escapeHtml('Row ' + p.row + ': ' + p.reason) + '</li>';
+                    }).join('') + '</ul></div>');
+            }
+            if (result.unbillable && result.unbillable.length) {
+                warnings.push('<div class="msg error">' +
+                    escapeHtml(result.unbillable.length + ' billable entr' + (result.unbillable.length === 1 ? 'y has' : 'ies have') +
+                        ' no rate and are excluded from the totals above.') + '</div>');
+            }
+            document.getElementById('timesheet-warnings').innerHTML = warnings.join('');
+
+            var container = document.getElementById('timesheet-entries');
+            if (!result.data.length) {
+                container.innerHTML = '<div class="empty">No timesheet entries match these filters.</div>';
                 return;
             }
-            
-            entriesContainer.innerHTML = result.data.map((entry, index) => `
-                <div class="timesheet-entry">
-                    <div class="entry-header">
-                        <div class="entry-project">${entry.Project}</div>
-                        <div class="entry-amount">$${(entry.Amount || 0).toFixed(2)}</div>
-                    </div>
-                    <div class="entry-details">
-                        ${entry.Date} • ${entry['Duration (hrs)']}h @ $${entry['Rate ($/hr)']}/hr
-                        ${entry.Invoiced ? '• <span style="color: #34a853;">Invoiced</span>' : ''}
-                    </div>
-                    ${entry.Description ? `<div style="font-size: 12px; margin-bottom: 8px;">${entry.Description}</div>` : ''}
-                    <div class="entry-actions">
-                        ${!entry.Invoiced ? `
-                            <button class="quick-action" onclick="toggleBillable(${index}, ${!entry.Billable})">
-                                <i class="material-icons" style="font-size: 12px;">${entry.Billable ? 'money_off' : 'attach_money'}</i>
-                                ${entry.Billable ? 'Non-billable' : 'Billable'}
-                            </button>
-                        ` : ''}
-                        <button class="quick-action" onclick="editEntry(${index})">
-                            <i class="material-icons" style="font-size: 12px;">edit</i>
-                            Edit
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+
+            container.innerHTML = result.data.map(function(entry) {
+                var parts = [];
+                parts.push('<div class="entry">');
+                parts.push('<div class="entry-top"><span class="entry-project">' + escapeHtml(entry.project || 'Untitled') +
+                    '</span><span class="entry-amount">' + escapeHtml(entry.amountDisplay) + '</span></div>');
+                parts.push('<div class="entry-meta">' + escapeHtml(entry.date) + ' · ' + escapeHtml(hoursPair(entry)) +
+                    ' · ' + escapeHtml(entry.rateDisplay) + '/hr</div>');
+                if (entry.client) {
+                    parts.push('<div class="entry-meta">Client: ' + escapeHtml(entry.client) + '</div>');
+                }
+                if (entry.invoiced) {
+                    parts.push('<div class="entry-meta">Invoiced on ' + escapeHtml(entry.invoiceNumber || 'an earlier invoice') + '</div>');
+                }
+                if (entry.rateSource) {
+                    parts.push('<div class="entry-source">Rate from: ' + escapeHtml(entry.rateSource) + '</div>');
+                }
+                if (entry.rateError) {
+                    parts.push('<div class="entry-warn">' + escapeHtml(entry.rateError) + '</div>');
+                }
+                if (!entry.invoiced) {
+                    parts.push('<div class="entry-actions"><button class="btn btn-secondary btn-small" onclick="toggleBillable(' +
+                        escapeHtml(entry.row) + ', ' + (entry.billable ? 'false' : 'true') + ')">' +
+                        (entry.billable ? 'Mark non-billable' : 'Mark billable') + '</button></div>');
+                }
+                parts.push('</div>');
+                return parts.join('');
+            }).join('');
         }
 
-        // Invoice Functions
+        function toggleBillable(sheetRow, billable) {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result && result.success) {
+                        refreshTimesheet();
+                    } else {
+                        showMessage('Could not change that row: ' + ((result && result.error) || 'unknown error'), 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .setEntryBillable(sheetRow, billable);
+        }
+
+        /* ---------------- Invoice ---------------- */
+
+        function getInvoiceConfig() {
+            return {
+                clientName: document.getElementById('client-name').value.trim(),
+                clientEmail: document.getElementById('client-email').value.trim(),
+                clientAddress: document.getElementById('client-address').value.trim(),
+                dueDate: document.getElementById('due-date').value,
+                startDate: document.getElementById('invoice-start-date').value,
+                endDate: document.getElementById('invoice-end-date').value,
+                project: document.getElementById('invoice-project-filter').value.trim(),
+                clientFilter: document.getElementById('invoice-client-filter').value.trim(),
+                uninvoicedOnly: document.getElementById('uninvoiced-entries-only').checked,
+                paymentTerms: document.getElementById('payment-terms').value.trim(),
+                notes: document.getElementById('invoice-notes').value.trim()
+            };
+        }
+
         function previewInvoice() {
-            const config = getInvoiceConfig();
-            
+            var config = getInvoiceConfig();
             if (!config.clientName) {
-                showMessage('Please enter client name.', 'error');
+                showMessage('Enter the client name.', 'error');
                 return;
             }
-            
-            if (!config.clientEmail) {
-                showMessage('Please enter client email.', 'error');
-                return;
-            }
-            
+
+            clearMessage();
+            generatedInvoice = null;
+            document.getElementById('email-btn').disabled = true;
             document.getElementById('invoice-loading').classList.remove('hidden');
-            
+            document.getElementById('preview-btn').disabled = true;
+
             google.script.run
                 .withSuccessHandler(onInvoicePreview)
                 .withFailureHandler(onError)
-                .getTimesheetData({
-                    startDate: config.startDate,
-                    endDate: config.endDate,
-                    project: config.project,
-                    billableOnly: true,
-                    uninvoicedOnly: config.uninvoicedOnly
-                });
+                .buildInvoicePreview(config);
         }
 
         function onInvoicePreview(result) {
             document.getElementById('invoice-loading').classList.add('hidden');
-            
-            if (result.error) {
-                showMessage('Error loading invoice data: ' + result.error, 'error');
+            document.getElementById('preview-btn').disabled = false;
+            currentPreview = null;
+
+            if (!result || !result.success) {
+                document.getElementById('invoice-preview').classList.add('hidden');
+                var details = (result && result.unbillable ? result.unbillable : []).map(function(u) {
+                    return 'Row ' + u.row + ' (' + (u.date || 'no date') + ', ' + (u.project || 'no project') + '): ' + u.reason;
+                });
+                showMessage((result && result.error) || 'The invoice could not be prepared.', 'error', details);
                 return;
             }
-            
-            if (result.data.length === 0) {
-                showMessage('No billable entries found for the specified criteria.', 'error');
-                return;
-            }
-            
-            currentInvoiceData = result;
-            
-            // Render preview
-            const previewContent = document.getElementById('preview-content');
-            previewContent.innerHTML = `
-                <div class="invoice-line">
-                    <span><strong>Client:</strong> ${document.getElementById('client-name').value}</span>
-                </div>
-                <div class="invoice-line">
-                    <span><strong>Email:</strong> ${document.getElementById('client-email').value}</span>
-                </div>
-                <div class="invoice-line">
-                    <span><strong>Entries:</strong> ${result.data.length}</span>
-                </div>
-                <div class="invoice-line">
-                    <span><strong>Total Hours:</strong> ${result.summary.billableHours.toFixed(1)}</span>
-                </div>
-                <div class="invoice-line invoice-total">
-                    <span><strong>Total Amount:</strong> $${result.summary.billableAmount.toFixed(2)}</span>
-                </div>
-            `;
-            
+
+            currentPreview = result;
+
+            var lines = [];
+            lines.push('<div class="summary-line"><span>Entries</span><span>' + escapeHtml(result.entries.length) + '</span></div>');
+            lines.push('<div class="summary-line"><span>Raw hours</span><span>' + escapeHtml(hours(result.rawHours)) + '</span></div>');
+            lines.push('<div class="summary-line"><span>Billed hours</span><span>' + escapeHtml(hours(result.billedHours)) + '</span></div>');
+            lines.push('<div class="summary-line"><span>Subtotal</span><span>' + escapeHtml(result.subtotalDisplay) + '</span></div>');
+            lines.push('<div class="summary-line"><span>' + escapeHtml(result.taxDescription) + '</span><span>' +
+                escapeHtml(result.taxAmountDisplay) + '</span></div>');
+            lines.push('<div class="summary-line summary-total"><span>Total</span><span>' + escapeHtml(result.totalDisplay) + '</span></div>');
+            lines.push('<div class="note">Rounding: ' + escapeHtml(result.roundingDescription) + '</div>');
+            lines.push('<div class="note">Rates used:</div>');
+            lines.push('<ul style="margin: 4px 0 0 15px; font-size: 11.5px; color: #5f6368;">' +
+                result.rateRulesUsed.map(function(rule) {
+                    return '<li>' + escapeHtml(rule.source + ' — ' + rule.entries + ' entr' +
+                        (rule.entries === 1 ? 'y' : 'ies') + ', ' + hours(rule.hours) + ' h') + '</li>';
+                }).join('') + '</ul>');
+
+            document.getElementById('preview-content').innerHTML = lines.join('');
             document.getElementById('invoice-preview').classList.remove('hidden');
+            document.getElementById('email-note').textContent =
+                'Generate the invoice first — the PDF has to exist before it can be sent.';
         }
 
-        function generateInvoice() {
-            if (!currentInvoiceData) {
-                showMessage('Please preview the invoice first.', 'error');
+        function generateInvoiceNow() {
+            if (!currentPreview) {
+                showMessage('Preview the invoice first.', 'error');
                 return;
             }
-            
-            const config = getInvoiceConfig();
-            
+
+            clearMessage();
             document.getElementById('generate-btn').disabled = true;
             document.getElementById('invoice-loading').classList.remove('hidden');
-            
+
             google.script.run
                 .withSuccessHandler(onInvoiceGenerated)
                 .withFailureHandler(onError)
-                .generateInvoice(config);
+                .generateInvoice(getInvoiceConfig());
         }
 
         function onInvoiceGenerated(result) {
             document.getElementById('generate-btn').disabled = false;
             document.getElementById('invoice-loading').classList.add('hidden');
-            
-            if (result.success) {
-                showMessage(`Invoice ${result.invoiceNumber} generated successfully! Total: $${result.totalAmount.toFixed(2)}`, 'success');
-                
-                // Update the preview with invoice link
-                const previewContent = document.getElementById('preview-content');
-                previewContent.innerHTML += `
-                    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #dadce0;">
-                        <div class="invoice-line">
-                            <span><strong>Invoice #:</strong> ${result.invoiceNumber}</span>
-                        </div>
-                        <div class="invoice-line">
-                            <a href="${result.documentUrl}" target="_blank">View Document</a>
-                        </div>
-                    </div>
-                `;
-                
-                currentInvoiceData.invoiceNumber = result.invoiceNumber;
-                currentInvoiceData.pdfBlob = result.pdfBlob;
-            } else {
-                showMessage('Invoice generation failed: ' + result.error, 'error');
-            }
-        }
 
-        function emailInvoice() {
-            if (!currentInvoiceData || !currentInvoiceData.invoiceNumber) {
-                showMessage('Please generate the invoice first.', 'error');
+            if (!result || !result.success) {
+                var details = (result && result.unbillable ? result.unbillable : []).map(function(u) {
+                    return 'Row ' + u.row + ' (' + (u.date || 'no date') + ', ' + (u.project || 'no project') + '): ' + u.reason;
+                });
+                showMessage((result && result.error) || 'The invoice was not created.', 'error', details);
                 return;
             }
-            
-            const config = getInvoiceConfig();
-            const subject = `Invoice ${currentInvoiceData.invoiceNumber}`;
-            const message = `Dear ${config.clientName},\n\nPlease find attached invoice ${currentInvoiceData.invoiceNumber} for services rendered.\n\nTotal Amount: $${currentInvoiceData.summary.billableAmount.toFixed(2)}\n\nThank you for your business!`;
-            
+
+            generatedInvoice = result;
+            document.getElementById('email-btn').disabled = false;
+
+            var extra = [];
+            extra.push('<div class="summary-line"><span>Invoice</span><span>' + escapeHtml(result.invoiceNumber) + '</span></div>');
+            extra.push('<div class="summary-line"><span>Rows marked invoiced</span><span>' + escapeHtml(result.entriesMarked) + '</span></div>');
+            extra.push('<div class="summary-line"><a href="' + escapeHtml(safeUrl(result.documentUrl)) + '" target="_blank">Open document</a>' +
+                (result.pdfUrl ? '<a href="' + escapeHtml(safeUrl(result.pdfUrl)) + '" target="_blank">Open PDF</a>' : '<span>No PDF</span>') + '</div>');
+            if (!result.pdfGenerated) {
+                extra.push('<div class="note">The PDF could not be created. Emailing will re-export it from the document.</div>');
+            }
+            document.getElementById('preview-content').innerHTML += extra.join('');
+            document.getElementById('email-note').textContent = 'Ready to email. The invoice is only marked Sent after Gmail accepts it.';
+
+            showMessage('Invoice ' + result.invoiceNumber + ' created. Total ' + result.totalDisplay + '.', 'success');
+        }
+
+        function emailInvoiceNow() {
+            if (!generatedInvoice) {
+                showMessage('Generate the invoice before emailing it.', 'error');
+                return;
+            }
+
+            var config = getInvoiceConfig();
+            if (!config.clientEmail) {
+                showMessage('Enter the client email address.', 'error');
+                return;
+            }
+
+            var subject = 'Invoice ' + generatedInvoice.invoiceNumber;
+            var message = 'Dear ' + config.clientName + ',\n\n' +
+                'Please find attached invoice ' + generatedInvoice.invoiceNumber + ' for services rendered.\n\n' +
+                'Total: ' + generatedInvoice.totalDisplay + '\n\nThank you.';
+
+            clearMessage();
             document.getElementById('email-btn').disabled = true;
             document.getElementById('invoice-loading').classList.remove('hidden');
-            
+
             google.script.run
                 .withSuccessHandler(onInvoiceEmailed)
                 .withFailureHandler(onError)
-                .emailInvoice(currentInvoiceData.invoiceNumber, config.clientEmail, subject, message, currentInvoiceData.pdfBlob);
+                .emailInvoice(generatedInvoice.invoiceNumber, config.clientEmail, subject, message);
         }
 
         function onInvoiceEmailed(result) {
             document.getElementById('email-btn').disabled = false;
             document.getElementById('invoice-loading').classList.add('hidden');
-            
-            if (result.success) {
-                showMessage('Invoice emailed successfully!', 'success');
+
+            if (result && result.success) {
+                var suffix = result.statusRecorded ? '' : ' The invoice was sent, but its Status column was not updated: ' + result.statusError;
+                showMessage(result.message + '.' + suffix, result.statusRecorded ? 'success' : 'info');
             } else {
-                showMessage('Failed to email invoice: ' + result.error, 'error');
+                showMessage('Not sent: ' + ((result && result.error) || 'unknown error'), 'error');
             }
         }
 
-        function getInvoiceConfig() {
-            return {
-                clientName: document.getElementById('client-name').value,
-                clientEmail: document.getElementById('client-email').value,
-                clientAddress: document.getElementById('client-address').value,
-                dueDate: document.getElementById('due-date').value,
-                startDate: document.getElementById('invoice-start-date').value,
-                endDate: document.getElementById('invoice-end-date').value,
-                project: document.getElementById('invoice-project-filter').value,
-                uninvoicedOnly: document.getElementById('uninvoiced-entries-only').checked,
-                paymentTerms: document.getElementById('payment-terms').value,
-                notes: document.getElementById('invoice-notes').value
-            };
-        }
+        /* ---------------- Projects ---------------- */
 
-        // Projects Functions
         function refreshProjects() {
-            const dateRange = {
-                startDate: document.getElementById('projects-start-date').value || null,
-                endDate: document.getElementById('projects-end-date').value || null
-            };
-            
             document.getElementById('projects-loading').classList.remove('hidden');
-            
             google.script.run
                 .withSuccessHandler(onProjectsLoaded)
                 .withFailureHandler(onError)
-                .getProjectAnalytics(dateRange);
+                .getProjectAnalytics({
+                    startDate: document.getElementById('projects-start-date').value || null,
+                    endDate: document.getElementById('projects-end-date').value || null
+                });
         }
 
-        function onProjectsLoaded(projects) {
+        function onProjectsLoaded(result) {
             document.getElementById('projects-loading').classList.add('hidden');
-            
-            const projectsList = document.getElementById('projects-list');
-            const projectNames = Object.keys(projects);
-            
-            if (projectNames.length === 0) {
-                projectsList.innerHTML = '<p style="text-align: center; color: #5f6368; padding: 20px;">No project data available.</p>';
+            var list = document.getElementById('projects-list');
+
+            if (!result || !result.success) {
+                showMessage('Could not build project analytics: ' + ((result && result.error) || 'unknown error'), 'error');
                 return;
             }
-            
-            projectsList.innerHTML = projectNames.map(projectName => {
-                const stats = projects[projectName];
-                return `
-                    <div class="project-item">
-                        <div>
-                            <div class="project-name">${projectName}</div>
-                            <div class="project-stats">
-                                ${stats.totalHours.toFixed(1)}h • ${stats.entries} entries • $${stats.averageRate.toFixed(2)}/hr avg
-                            </div>
-                        </div>
-                        <div style="text-align: right;">
-                            <div style="font-weight: 600; color: #34a853;">$${stats.totalAmount.toFixed(2)}</div>
-                        </div>
-                    </div>
-                `;
+
+            if (!result.projects.length) {
+                list.innerHTML = '<div class="empty">No project data in this date range.</div>';
+                return;
+            }
+
+            list.innerHTML = result.projects.map(function(stats) {
+                var parts = [];
+                parts.push('<div class="entry">');
+                parts.push('<div class="entry-top"><span class="entry-project">' + escapeHtml(stats.project) +
+                    '</span><span class="entry-amount">' + escapeHtml(stats.amountDisplay) + '</span></div>');
+                parts.push('<div class="entry-meta">' + escapeHtml(hours(stats.billedHours)) + ' h billed · ' +
+                    escapeHtml(stats.entries) + ' entries · ' + escapeHtml(stats.averageRateDisplay) + '/hr average</div>');
+                parts.push('<div class="entry-meta">Raw hours: ' + escapeHtml(hours(stats.rawHours)) + '</div>');
+                if (stats.unpriced > 0) {
+                    parts.push('<div class="entry-warn">' + escapeHtml(stats.unpriced +
+                        ' entr' + (stats.unpriced === 1 ? 'y is' : 'ies are') +
+                        ' not included in the total because no rate applies.') + '</div>');
+                }
+                parts.push('</div>');
+                return parts.join('');
             }).join('');
         }
 
-        // Utility Functions
-        function formatDate(date) {
-            return date.toISOString().split('T')[0];
-        }
+        /* ---------------- Boot ---------------- */
 
-        function showMessage(message, type) {
-            const statusDiv = document.getElementById('status-message');
-            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
-            setTimeout(() => {
-                statusDiv.innerHTML = '';
-            }, 5000);
-        }
-
-        function onError(error) {
-            console.error('Error:', error);
-            showMessage('An error occurred: ' + error.toString(), 'error');
-            
-            // Hide any loading indicators
-            document.querySelectorAll('.loading').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
-        }
-
-        // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            // Set default dates
-            const today = new Date();
-            const lastWeek = new Date(today);
-            lastWeek.setDate(lastWeek.getDate() - 7);
-            
+            var today = new Date();
+            var lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            var dueDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+
             document.getElementById('import-start-date').value = formatDate(lastWeek);
             document.getElementById('import-end-date').value = formatDate(today);
-            document.getElementById('due-date').value = formatDate(new Date(today.setDate(today.getDate() + 30)));
-            
-            // Load calendars
-            google.script.run
-                .withSuccessHandler(function(calendars) {
-                    const select = document.getElementById('import-calendar');
-                    select.innerHTML = calendars.map(cal => 
-                        `<option value="${cal.id}"${cal.isPrimary ? ' selected' : ''}>${cal.name}</option>`
-                    ).join('');
-                })
-                .withFailureHandler(onError)
-                .getAvailableCalendars();
-                
-            // Load settings
+            document.getElementById('due-date').value = formatDate(dueDate);
+
             google.script.run
                 .withSuccessHandler(function(settings) {
                     currentSettings = settings;
-                    if (settings.keywords && settings.keywords.length > 0) {
+                    var bits = [];
+                    bits.push('Billing in ' + settings.currency.code + ' (' + settings.currency.symbol.trim() + ')');
+                    bits.push(settings.taxDescription);
+                    bits.push(settings.roundingDescription);
+                    document.getElementById('context-note').textContent = bits.join(' · ') + '.';
+                    if (settings.keywords && settings.keywords.length) {
                         document.getElementById('import-keywords').value = settings.keywords.join(', ');
                     }
                 })
-                .withFailureHandler(onError)
+                .withFailureHandler(function() {
+                    document.getElementById('context-note').textContent =
+                        'Billing settings could not be read. Open Settings to check them.';
+                })
                 .getSettings();
+
+            google.script.run
+                .withSuccessHandler(function(calendars) {
+                    if (!calendars || !calendars.length) return;
+                    var select = document.getElementById('import-calendar');
+                    select.innerHTML = calendars.map(function(cal) {
+                        return '<option value="' + escapeHtml(cal.id) + '"' + (cal.isPrimary ? ' selected' : '') + '>' +
+                            escapeHtml(cal.name) + '</option>';
+                    }).join('');
+                })
+                .withFailureHandler(function() {
+                    // Keep the default "Primary Calendar" option
+                })
+                .getAvailableCalendars();
         });
     </script>
 </body>

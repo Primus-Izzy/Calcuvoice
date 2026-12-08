@@ -6,6 +6,34 @@
 
 This Google Sheets add-on is designed for freelancers, consultants, and small businesses who need a simple way to track their time and generate invoices. The add-on connects to the user's Google Calendar, pulls in events based on specified keywords, calculates billable hours, and generates professional-looking invoices. The entire process is managed from within a Google Sheet, providing a seamless and efficient workflow.
 
+## 1a. Current implementation status
+
+Sections 2 onward describe the intended product. This is what the code in this folder actually does today.
+
+**Working**
+
+*   Calendar import by keyword, the `Timesheet` sheet, project analytics, and a guarded `Set Up Sheets` command that builds `Timesheet`, `Rates` and `Invoices`.
+*   **Currency.** The document currency (`Currency.gs`, 42 codes) drives the number format on every money column of every sheet, every figure in the invoice Doc, and every amount in the sidebar. There is no hardcoded `$` anywhere.
+*   **Configurable tax.** `Tax.gs` supplies the presets; the default is **no tax**. The chosen rate can be applied per invoice or per line item, and the invoice states which.
+*   **Billing rates per project or per client.** The `Rates` sheet holds `Scope | Name | Hourly Rate | Currency | Effective From | Notes`. The rate is resolved *when the invoice is built*, most specific first: row `Rate Override` → Project rule → Client rule → `Default Hourly Rate` in Settings. Dated rules mean a rate change is not retroactive. The rule that priced each line is written to the row's `Rate Source` column and summarised on the invoice.
+    **An entry with no resolvable rate is never billed at a stand-in figure** — `buildInvoicePreview` and `generateInvoice` refuse outright and list the offending rows.
+*   **Time rounding.** Durations round to the nearest 6, 15 or 30 minutes (or not at all), with a separate minimum billable increment. Both are stored per document. The timesheet carries `Raw Duration (hrs)` and `Billed Duration (hrs)` side by side, and the sidebar and invoice show the pair (`1.20 → 1.25`) wherever rounding changed the figure.
+*   **Invoice PDFs are created and stored server-side.** `generateInvoice` builds the invoice Google Doc, closes it, exports it as a PDF into the same Drive folder, and records the PDF's file id in the `PDF File ID` column of the `Invoices` sheet. It returns the file id and URL — never a Blob, which cannot cross `google.script.run`.
+*   **Emailing looks the PDF up by id.** `emailInvoice(invoiceNumber, recipientEmail, subject, message)` finds the invoice row, fetches the stored PDF from Drive (falling back to re-exporting the source Doc if the PDF is missing), sends it with `GmailApp`, and only then marks the invoice `Sent`. If the send succeeds but the `Status` write fails, the reply says so rather than claiming both worked.
+*   **The "Generate Invoice" menu item works.** It opens the sidebar and explains the preview-then-generate flow instead of calling `generateInvoice()` with no config and throwing on `config.startDate`.
+
+**Upgrading an existing sheet**
+
+`getOrCreateTimesheetSheet()` appends any missing columns to the right of the existing ones and never clears or moves anything. Two old column names are still read: `Duration (hrs)` feeds `Raw Duration (hrs)`, and `Rate ($/hr)` feeds `Rate Override`. A value left in the old rate column therefore still prices its row — and the invoice records it as `Rate Override on timesheet row N`, so it is visible rather than silent. Clear that column if you want the `Rates` sheet to take over.
+
+**Not implemented**
+
+*   Custom/branded invoice templates — the `CV_INVOICE_TEMPLATE` setting is stored but the Doc layout is fixed in `createInvoiceDocument`.
+*   Payment tracking beyond the `Status` and `Payment Date` columns.
+*   Cross-currency billing. A rate quoted in a currency other than the document currency is reported and refused; it is not converted. Live `GOOGLEFINANCE` rates lag the market by 10–20 minutes, which is not good enough to price an invoice line silently.
+
+**Scopes** (`appsscript.json`): `spreadsheets.currentonly`, `script.container.ui`, `calendar.readonly`, `documents` (build the invoice Doc), `drive.file` (export and store the PDF, app-created files only), `gmail.send`, `userinfo.email`.
+
 ## 2. Core Features
 
 *   **Calendar Import:**
@@ -15,6 +43,7 @@ This Google Sheets add-on is designed for freelancers, consultants, and small bu
 *   **Timesheet Management:**
     *   Organize imported events into a clear and easy-to-read timesheet.
     *   Allow users to set hourly rates for different projects or clients.
+    *   Round durations to a chosen increment with a minimum billable amount.
     *   Calculate billable totals for each event and for the entire timesheet.
 *   **Invoice Generation:**
     *   Generate professional invoices from the timesheet data using a Google Docs template.

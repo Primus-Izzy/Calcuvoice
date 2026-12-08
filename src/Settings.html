@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>Calcuvoice Settings</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #202124;
+            background-color: #ffffff;
+        }
+
+        .container { padding: 16px; }
+
+        .header {
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .header h1 {
+            font-size: 19px;
+            font-weight: 500;
+            color: #1a73e8;
+        }
+
+        .header p { font-size: 12px; color: #5f6368; }
+
+        fieldset {
+            border: 1px solid #e8eaed;
+            border-radius: 8px;
+            padding: 12px 14px 14px;
+            margin-bottom: 14px;
+        }
+
+        legend {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a73e8;
+            padding: 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group:last-child { margin-bottom: 0; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 3px;
+            font-weight: 500;
+            color: #3c4043;
+            font-size: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            max-width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+            background: white;
+            color: #202124;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 1px #1a73e8;
+        }
+
+        input:disabled, select:disabled { background: #f1f3f4; color: #5f6368; }
+
+        .btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn:hover { background: #1557b0; }
+        .btn:disabled { background: #f1f3f4; color: #5f6368; cursor: not-allowed; }
+
+        .btn-secondary {
+            background: white;
+            color: #1a73e8;
+            border: 1px solid #dadce0;
+        }
+
+        .btn-secondary:hover { background: #f8f9fa; }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e8eaed;
+        }
+
+        .alert {
+            padding: 9px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .alert.success { background: #e6f4ea; color: #137333; }
+        .alert.error { background: #fce8e6; color: #d93025; }
+        .alert.info { background: #e8f0fe; color: #174ea6; }
+
+        .alert ul { margin: 6px 0 0 16px; }
+
+        .help-text { font-size: 11.5px; color: #5f6368; margin-top: 3px; }
+
+        .loading { text-align: center; padding: 24px; color: #5f6368; }
+
+        table.rates {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        table.rates th {
+            text-align: left;
+            font-weight: 600;
+            color: #5f6368;
+            padding: 4px 4px 6px;
+            border-bottom: 1px solid #e8eaed;
+            font-size: 11.5px;
+        }
+
+        table.rates td {
+            padding: 3px 4px;
+            vertical-align: top;
+        }
+
+        table.rates input, table.rates select {
+            padding: 5px 6px;
+            font-size: 12px;
+        }
+
+        .rates-empty {
+            color: #5f6368;
+            font-size: 12px;
+            padding: 10px 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Calcuvoice Settings</h1>
+            <p>Currency, tax, time rounding and the billing rates used to price your invoices.</p>
+        </div>
+
+        <div id="alertContainer"></div>
+        <div class="loading" id="loading">Loading settings...</div>
+
+        <div id="settingsForm" style="display: none;">
+
+            <fieldset>
+                <legend>Money</legend>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="currencyCode">Currency</label>
+                        <select id="currencyCode"></select>
+                        <div class="help-text">Used for every rate, amount and total.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="defaultHourlyRate">Default Hourly Rate</label>
+                        <input type="number" id="defaultHourlyRate" min="0" step="0.01" placeholder="Leave blank for none">
+                        <div class="help-text">Last resort, used only when no project or client rate matches.</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="invoicePrefix">Invoice Prefix</label>
+                    <input type="text" id="invoicePrefix" placeholder="INV">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Tax</legend>
+
+                <div class="form-group">
+                    <label for="taxPreset">Tax Preset</label>
+                    <select id="taxPreset"></select>
+                    <div class="help-text" id="taxPresetHelp">No tax is added unless you choose a preset.</div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="taxLabel">Label on the invoice</label>
+                        <input type="text" id="taxLabel" placeholder="VAT">
+                    </div>
+                    <div class="form-group">
+                        <label for="taxRate">Rate (%)</label>
+                        <input type="number" id="taxRate" min="0" max="100" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="taxAppliesTo">Applied to</label>
+                        <select id="taxAppliesTo">
+                            <option value="invoice">Whole invoice</option>
+                            <option value="line">Each line item</option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Time rounding</legend>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="roundToMinutes">Round each entry to</label>
+                        <select id="roundToMinutes"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="minimumMinutes">Minimum billable increment</label>
+                        <select id="minimumMinutes"></select>
+                    </div>
+                </div>
+                <div class="help-text" id="roundingSummary"></div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Billing rates</legend>
+
+                <div id="ratesStatus"></div>
+
+                <table class="rates" id="ratesTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Scope</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Hourly Rate</th>
+                            <th scope="col">Currency</th>
+                            <th scope="col">Effective From</th>
+                            <th scope="col">Notes</th>
+                            <th scope="col"><span aria-hidden="true">&nbsp;</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratesBody"></tbody>
+                </table>
+                <div class="rates-empty" id="ratesEmpty">No rates yet. A Project rate wins over a Client rate; both win over the default above.</div>
+
+                <div style="margin-top: 10px; display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-small" id="addRateBtn" onclick="addRateRow()">Add a rate</button>
+                    <button type="button" class="btn btn-small" id="saveRatesBtn" onclick="saveRates()">Save rates to sheet</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Your details</legend>
+
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" placeholder="Your company name">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="companyEmail">Company Email</label>
+                        <input type="email" id="companyEmail" placeholder="you@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="calendarId">Default Calendar</label>
+                        <select id="calendarId">
+                            <option value="primary">Primary Calendar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyAddress">Company Address</label>
+                    <textarea id="companyAddress" rows="2" placeholder="Street, City, Country"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="keywords">Default Import Keywords</label>
+                    <input type="text" id="keywords" placeholder="billable, client, meeting">
+                    <div class="help-text">Comma-separated. Used to filter calendar events on import.</div>
+                </div>
+            </fieldset>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" onclick="closeDialog()">Close</button>
+                <button type="button" class="btn" id="saveBtn" onclick="save()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        var config = null;
+        var currencyCodes = [];
+        var rateRowSeq = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            google.script.run
+                .withSuccessHandler(onConfigLoaded)
+                .withFailureHandler(function(error) {
+                    document.getElementById('loading').textContent = 'Settings could not be loaded.';
+                    showAlert('Error loading settings: ' + (error && error.message ? error.message : error), 'error');
+                })
+                .getBillingConfig();
+        });
+
+        function closeDialog() {
+            google.script.host.close();
+        }
+
+        function showAlert(message, type, details) {
+            var container = document.getElementById('alertContainer');
+            var extra = '';
+            if (details && details.length) {
+                extra = '<ul>' + details.map(function(d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('') + '</ul>';
+            }
+            container.innerHTML = '<div class="alert ' + escapeHtml(type) + '">' + escapeHtml(message) + extra + '</div>';
+        }
+
+        function onConfigLoaded(loaded) {
+            document.getElementById('loading').style.display = 'none';
+
+            if (!loaded || !loaded.success) {
+                showAlert('Error loading settings: ' + ((loaded && loaded.error) || 'unknown error'), 'error');
+                return;
+            }
+
+            config = loaded;
+            currencyCodes = (loaded.currencies || []).map(function(c) { return c.code; });
+
+            document.getElementById('settingsForm').style.display = 'block';
+
+            buildCurrencySelect(loaded.currencies, loaded.settings.currencyCode);
+            buildTaxPresets(loaded.taxPresets, loaded.settings.tax);
+            buildRoundingSelects(loaded.rounding, loaded.settings.rounding);
+            populateForm(loaded.settings);
+            buildRatesTable(loaded.rates || []);
+            reportRatesStatus(loaded);
+            loadCalendars(loaded.settings.calendarId);
+        }
+
+        function buildCurrencySelect(currencies, selected) {
+            var select = document.getElementById('currencyCode');
+            select.innerHTML = (currencies || []).map(function(c) {
+                return '<option value="' + escapeHtml(c.code) + '">' +
+                    escapeHtml(c.code + ' — ' + c.name) + '</option>';
+            }).join('');
+            if (selected) select.value = selected;
+        }
+
+        function buildTaxPresets(presets, taxSettings) {
+            var select = document.getElementById('taxPreset');
+            select.innerHTML = (presets || []).map(function(p) {
+                var suffix = p.needsRate ? ' (enter your own rate)' : (p.rate === 0 ? '' : ' — ' + p.rate + '%');
+                return '<option value="' + escapeHtml(p.id) + '">' +
+                    escapeHtml(p.label + ' · ' + p.region + suffix) + '</option>';
+            }).join('');
+
+            select.value = (taxSettings && taxSettings.presetId) || 'none';
+            if (!select.value) select.value = 'none';
+            select.onchange = onTaxPresetChange;
+
+            document.getElementById('taxLabel').value = (taxSettings && taxSettings.label) || '';
+            document.getElementById('taxRate').value = (taxSettings && taxSettings.enabled) ? taxSettings.rate : '';
+            document.getElementById('taxAppliesTo').value = (taxSettings && taxSettings.appliesTo) || 'invoice';
+            applyTaxPresetState();
+        }
+
+        function currentTaxPreset() {
+            var id = document.getElementById('taxPreset').value;
+            var list = (config && config.taxPresets) || [];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].id === id) return list[i];
+            }
+            return null;
+        }
+
+        function onTaxPresetChange() {
+            var preset = currentTaxPreset();
+            if (!preset) return;
+
+            if (preset.id === 'none') {
+                document.getElementById('taxLabel').value = '';
+                document.getElementById('taxRate').value = '';
+            } else {
+                document.getElementById('taxLabel').value = preset.label;
+                document.getElementById('taxRate').value = preset.rate === null ? '' : preset.rate;
+            }
+            applyTaxPresetState();
+        }
+
+        function applyTaxPresetState() {
+            var preset = currentTaxPreset();
+            var none = !preset || preset.id === 'none';
+            document.getElementById('taxLabel').disabled = none;
+            document.getElementById('taxRate').disabled = none;
+            document.getElementById('taxAppliesTo').disabled = none;
+
+            var help = document.getElementById('taxPresetHelp');
+            if (none) {
+                help.textContent = 'No tax is added unless you choose a preset.';
+            } else if (preset.needsRate) {
+                help.textContent = preset.region + ' — this preset has no fixed rate, so enter the one that applies to you.';
+            } else {
+                help.textContent = preset.region + '. You can change the label and rate if yours differ.';
+            }
+        }
+
+        function buildRoundingSelects(options, current) {
+            var increments = (options && options.increments) || [];
+            var minimums = (options && options.minimums) || [];
+
+            document.getElementById('roundToMinutes').innerHTML = increments.map(function(o) {
+                return '<option value="' + escapeHtml(o.minutes) + '">' + escapeHtml(o.label) + '</option>';
+            }).join('');
+            document.getElementById('minimumMinutes').innerHTML = minimums.map(function(o) {
+                return '<option value="' + escapeHtml(o.minutes) + '">' + escapeHtml(o.label) + '</option>';
+            }).join('');
+
+            document.getElementById('roundToMinutes').value = String((current && current.roundToMinutes) || 0);
+            document.getElementById('minimumMinutes').value = String((current && current.minimumMinutes) || 0);
+
+            document.getElementById('roundToMinutes').onchange = describeRoundingChoice;
+            document.getElementById('minimumMinutes').onchange = describeRoundingChoice;
+            describeRoundingChoice();
+        }
+
+        function describeRoundingChoice() {
+            var round = Number(document.getElementById('roundToMinutes').value);
+            var minimum = Number(document.getElementById('minimumMinutes').value);
+            var parts = [];
+            parts.push(round > 0 ? 'Durations round to the nearest ' + round + ' minutes' : 'Durations are billed exactly as recorded');
+            if (minimum > 0) parts.push('every entry bills at least ' + minimum + ' minutes');
+            parts.push('the timesheet shows the raw and billed duration side by side');
+            document.getElementById('roundingSummary').textContent = parts.join('; ') + '.';
+        }
+
+        function populateForm(settings) {
+            document.getElementById('defaultHourlyRate').value =
+                (settings.defaultHourlyRate === null || settings.defaultHourlyRate === undefined) ? '' : settings.defaultHourlyRate;
+            document.getElementById('invoicePrefix').value = settings.invoicePrefix || 'INV';
+            document.getElementById('companyName').value = settings.companyName || '';
+            document.getElementById('companyEmail').value = settings.companyEmail || '';
+            document.getElementById('companyAddress').value = settings.companyAddress || '';
+            document.getElementById('keywords').value = (settings.keywords || []).join(', ');
+        }
+
+        function reportRatesStatus(loaded) {
+            var status = document.getElementById('ratesStatus');
+            var blocks = [];
+
+            if (!loaded.ratesAvailable) {
+                blocks.push('<div class="alert info">' + escapeHtml(loaded.ratesError ||
+                    'The Rates sheet is not available yet.') + '</div>');
+            }
+            if (loaded.rateProblems && loaded.rateProblems.length) {
+                blocks.push('<div class="alert error">' +
+                    escapeHtml(loaded.rateProblems.length + ' row(s) on the Rates sheet could not be read and are not shown here:') +
+                    '<ul>' + loaded.rateProblems.map(function(p) {
+                        return '<li>' + escapeHtml('Row ' + p.row + ': ' + p.reason) + '</li>';
+                    }).join('') + '</ul></div>');
+            }
+
+            status.innerHTML = blocks.join('');
+            document.getElementById('saveRatesBtn').disabled = !loaded.ratesAvailable;
+            document.getElementById('addRateBtn').disabled = !loaded.ratesAvailable;
+        }
+
+        function buildRatesTable(rates) {
+            document.getElementById('ratesBody').innerHTML = '';
+            (rates || []).forEach(function(rule) { addRateRow(rule); });
+            updateRatesEmptyState();
+        }
+
+        function updateRatesEmptyState() {
+            var hasRows = document.getElementById('ratesBody').children.length > 0;
+            document.getElementById('ratesEmpty').style.display = hasRows ? 'none' : 'block';
+        }
+
+        function addRateRow(rule) {
+            var r = rule || {};
+            var id = 'rate' + (++rateRowSeq);
+            var scopes = ['Client', 'Project'];
+            var defaultCurrency = document.getElementById('currencyCode').value;
+
+            var scopeOptions = scopes.map(function(s) {
+                return '<option value="' + escapeHtml(s) + '"' + (r.scope === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+            }).join('');
+
+            var currencyOptions = ((config && config.currencies) || []).map(function(c) {
+                var chosen = r.currencyCode ? r.currencyCode : defaultCurrency;
+                return '<option value="' + escapeHtml(c.code) + '"' + (chosen === c.code ? ' selected' : '') + '>' +
+                    escapeHtml(c.code) + '</option>';
+            }).join('');
+
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td><select id="' + id + '-scope" aria-label="Rate scope">' + scopeOptions + '</select></td>' +
+                '<td><input type="text" id="' + id + '-name" aria-label="Client or project name" value="' + escapeHtml(r.name || '') + '"></td>' +
+                '<td><input type="number" min="0" step="0.01" id="' + id + '-rate" aria-label="Hourly rate" value="' + escapeHtml(r.rate == null ? '' : r.rate) + '"></td>' +
+                '<td><select id="' + id + '-currency" aria-label="Rate currency">' + currencyOptions + '</select></td>' +
+                '<td><input type="date" id="' + id + '-from" aria-label="Effective from" value="' + escapeHtml(r.effectiveFrom || '') + '"></td>' +
+                '<td><input type="text" id="' + id + '-notes" aria-label="Notes" value="' + escapeHtml(r.notes || '') + '"></td>' +
+                '<td><button type="button" class="btn btn-secondary btn-small" aria-label="Remove this rate" onclick="removeRateRow(this)">Remove</button></td>';
+
+            document.getElementById('ratesBody').appendChild(tr);
+            updateRatesEmptyState();
+        }
+
+        function removeRateRow(button) {
+            var tr = button.parentNode.parentNode;
+            tr.parentNode.removeChild(tr);
+            updateRatesEmptyState();
+        }
+
+        function collectRates() {
+            var rows = [];
+            var body = document.getElementById('ratesBody');
+            for (var i = 0; i < body.children.length; i++) {
+                var tr = body.children[i];
+                var selects = tr.getElementsByTagName('select');
+                var inputs = tr.getElementsByTagName('input');
+                rows.push({
+                    scope: selects[0].value,
+                    name: inputs[0].value,
+                    rate: inputs[1].value,
+                    currencyCode: selects[1].value,
+                    effectiveFrom: inputs[2].value,
+                    notes: inputs[3].value
+                });
+            }
+            return rows;
+        }
+
+        function saveRates() {
+            var btn = document.getElementById('saveRatesBtn');
+            btn.disabled = true;
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    btn.disabled = false;
+                    if (result && result.success) {
+                        showAlert(result.saved + ' rate row(s) written to the Rates sheet.', 'success');
+                    } else {
+                        showAlert((result && result.error) || 'Rates could not be saved.', 'error', result && result.rowErrors);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    btn.disabled = false;
+                    showAlert('Rates could not be saved: ' + (error && error.message ? error.message : error), 'error');
+                })
+                .saveBillingRates(collectRates());
+        }
+
+        function save() {
+            var rateField = document.getElementById('defaultHourlyRate').value.trim();
+            if (rateField !== '') {
+                var rate = parseFloat(rateField);
+                if (isNaN(rate) || rate <= 0) {
+                    showAlert('Default Hourly Rate must be a number greater than zero, or left blank.', 'error');
+                    return;
+                }
+            }
+
+            var presetId = document.getElementById('taxPreset').value;
+            var taxRateField = document.getElementById('taxRate').value.trim();
+            if (presetId !== 'none') {
+                var taxRate = parseFloat(taxRateField);
+                if (isNaN(taxRate) || taxRate < 0 || taxRate > 100) {
+                    showAlert('Enter a tax rate between 0 and 100, or choose the "No tax" preset.', 'error');
+                    return;
+                }
+            }
+
+            var keywords = document.getElementById('keywords').value
+                .split(',')
+                .map(function(k) { return k.trim(); })
+                .filter(function(k) { return k.length > 0; });
+
+            var payload = {
+                defaultHourlyRate: rateField === '' ? null : parseFloat(rateField),
+                currencyCode: document.getElementById('currencyCode').value,
+                invoicePrefix: document.getElementById('invoicePrefix').value.trim() || 'INV',
+                companyName: document.getElementById('companyName').value.trim(),
+                companyEmail: document.getElementById('companyEmail').value.trim(),
+                companyAddress: document.getElementById('companyAddress').value.trim(),
+                calendarId: document.getElementById('calendarId').value || 'primary',
+                keywords: keywords,
+                invoiceTemplate: config && config.settings ? (config.settings.invoiceTemplate || '') : '',
+                tax: {
+                    presetId: presetId,
+                    enabled: presetId !== 'none',
+                    label: document.getElementById('taxLabel').value.trim(),
+                    rate: presetId === 'none' ? 0 : parseFloat(taxRateField),
+                    appliesTo: document.getElementById('taxAppliesTo').value
+                },
+                rounding: {
+                    roundToMinutes: Number(document.getElementById('roundToMinutes').value),
+                    minimumMinutes: Number(document.getElementById('minimumMinutes').value)
+                }
+            };
+
+            var btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    btn.disabled = false;
+                    if (result && result.success) {
+                        config.settings = result.settings;
+                        showAlert('Settings saved.', 'success');
+                    } else {
+                        showAlert('Nothing was saved: ' + ((result && result.error) || 'unknown error'), 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    btn.disabled = false;
+                    showAlert('Nothing was saved: ' + (error && error.message ? error.message : error), 'error');
+                })
+                .saveSettings(payload);
+        }
+
+        function loadCalendars(selectedId) {
+            google.script.run
+                .withSuccessHandler(function(calendars) {
+                    var select = document.getElementById('calendarId');
+                    if (!calendars || !calendars.length) return;
+                    select.innerHTML = '';
+                    calendars.forEach(function(cal) {
+                        var option = document.createElement('option');
+                        option.value = cal.id;
+                        option.textContent = cal.name + (cal.isPrimary ? ' (Primary)' : '');
+                        select.appendChild(option);
+                    });
+                    if (selectedId) {
+                        select.value = selectedId;
+                        if (select.value !== selectedId) {
+                            var opt = document.createElement('option');
+                            opt.value = selectedId;
+                            opt.textContent = selectedId;
+                            select.appendChild(opt);
+                            select.value = selectedId;
+                        }
+                    }
+                })
+                .withFailureHandler(function() {
+                    // Keep the default "primary" option on failure
+                })
+                .getAvailableCalendars();
+        }
+    </script>
+</body>
+</html>
